@@ -6,9 +6,9 @@ price_label: "$9,000/month"
 category: "consulting"
 cta_label: "Learn more"
 cta_url: "https://calendly.com/boostmyemail"
-href: "/work-with-me/"
+href: "/work-with-us/"
 featured: true
 sort_order: 0
 ---
 
-Senior email execution without the full-time hire. The engagement details are on the [Work With Me](/work-with-me/) page.
+Senior email execution without the full-time hire. The engagement details are on the [Work With Us](/work-with-us/) page.

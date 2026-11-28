@@ -9,6 +9,16 @@
       "source": "/remote-contractor-holiday-party/",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/work-with-me",
+      "destination": "/work-with-us/",
+      "permanent": true
+    },
+    {
+      "source": "/work-with-me/",
+      "destination": "/work-with-us/",
+      "permanent": true
     }
   ],
   "headers": [
