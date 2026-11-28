@@ -40,4 +40,4 @@ The output is a starting point. You're still the one signing off on the strategy
 
 ---
 
-_Want someone to plan and build the campaign for you? [See how I work with clients →](/work-with-me/)_
+_Want someone to plan and build the campaign for you? [See how I work with clients →](/work-with-us/)_

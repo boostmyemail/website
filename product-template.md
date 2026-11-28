@@ -95,4 +95,4 @@ Same pattern. Be specific about the output, not just the category of work.
 
 ---
 
-_Optional closing line. For example: "Want someone to implement this for you? [See the fractional engagement →](/work-with-me/)"_
+_Optional closing line. For example: "Want someone to implement this for you? [See the fractional engagement →](/work-with-us/)"_
