@@ -47,7 +47,7 @@ The details vary a lot from source to source:
 
 The strongest evidence here comes from academia. Navdeep Sahni, Dan Zou and Pradeep Chintagunta ran [70 randomized email experiments](https://pubsonline.informs.org/doi/fpi/10.1287/mnsc.2016.2450) against people who didn't get the email (there's a [working paper](https://www.gsb.stanford.edu/faculty-research/working-papers/effects-targeted-promotions-evidence-field-experiments) and a [Chicago Booth summary](https://www.chicagobooth.edu/review/just-how-effective-are-free-shipping-emails) if you want the short version). Spending went up 37.2%, and *90% of that lift never came through the offer in the email*. People just bought more, and the effect carried on for about a week after the offer ended.
 
-And this is B2C, where purchasing cycles are a fraction of B2B and volume is plentiful. In B2B, sales cycles are much longer and the buyer is an account, not an individual content, which means the holdout pattern has to take in everyone in the account. Unfortunately, there usually isn't enough volume and the long buying cycle presents too much noise for holdout tests to be reasonable. So if holdout tests are run for B2B, conversion is focused on some activation moment like a form fill and then used directionally toward revenue. That solves for the long sales cycle, but volume is often still lacking for a statsig measurement.
+And this is B2C, where purchasing cycles are a fraction of B2B and volume is plentiful. In B2B, sales cycles are much longer and the buyer is an account, not an individual contact, which means the holdout pattern has to take in everyone in the account. Unfortunately, there usually isn't enough volume and the long buying cycle presents too much noise for holdout tests to be reasonable. So if holdout tests are run for B2B, conversion is focused on some activation moment like a form fill and then used directionally toward revenue. That solves for the long sales cycle, but volume is often still lacking for a statsig measurement.
 
 All that said, this is the only peer-reviewed email experiment in the set. And it means even for B2C the click-based attribution would have missed most of what those emails did.
 
@@ -197,7 +197,7 @@ For many of my clients, holdouts don't make sense. I don't like the volume numbe
 ### When you do measure, keep this in mind
 
 - **An always-on program holdout needs volume.** A random 5 to 10% of eligible accounts or users get no lifecycle marketing email. Don't consider this unless you're north of 50,000 contacts, and honestly could require a lot more.
-- **Platform conversion goals must be specific.** Customer.io goals counted on delivered or clicked, with the window matched a specific revenue or product event: 7 days for in-product actions, trial length plus 7 days for trial conversion. Use them to compare variants for messaging improvements, and understand leadership may poke holes if you claim too much credit.
+- **Platform conversion goals must be specific.** Customer.io goals counted on delivered or clicked, with the window matched to a specific revenue or product event: 7 days for in-product actions, trial length plus 7 days for trial conversion. Use them to compare variants for messaging improvements, and understand leadership may poke holes if you claim too much credit.
 - **A self-reported field (context).** A free-text "How did you hear about us?" on signup and demo forms, coded monthly, mainly to catch newsletter and brand effects.
 
 ### What about long sales cycles?
