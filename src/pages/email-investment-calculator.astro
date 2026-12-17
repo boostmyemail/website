@@ -34,7 +34,7 @@ const description =
     <section class="tool">
       <div class="container">
         <h2 id="numbers-heading" class="section-title">Your numbers</h2>
-        <p class="form-intro">{intro}</p>
+        <p class="form-intro">{intro} ARR is required.</p>
 
         <noscript>
           <p class="form-intro">This calculator runs in your browser. Enable JavaScript to calculate a grade.</p>
@@ -42,7 +42,7 @@ const description =
 
         <form id="calc-form" autocomplete="off" novalidate aria-labelledby="numbers-heading">
           <fieldset class="calc-card">
-            <legend>Company</legend>
+            <legend>Your company</legend>
             <div class="fields">
               <div class="field">
                 <label for="arr">Annual recurring revenue (ARR)</label>
@@ -54,9 +54,8 @@ const description =
                   spellcheck="false"
                   placeholder="e.g. 8000000"
                   value={formatInputNumber(DEFAULTS.arr)}
-                  aria-describedby="arr-help arr-error"
+                  aria-describedby="arr-error"
                 />
-                <p class="help" id="arr-help">Your current ARR.</p>
                 <p class="field-error" id="arr-error" hidden></p>
               </div>
 
@@ -71,9 +70,9 @@ const description =
                   value={formatInputNumber(DEFAULTS.mktPct)}
                   aria-describedby="mktPct-help mkt-readout mktPct-error"
                 />
-                <p class="help" id="mktPct-help">Include people, programs and tools. The dollar budget is calculated for you.</p>
+                <p class="help" id="mktPct-help">People, programs and tools.</p>
                 <p class="readout" id="mkt-readout">
-                  Total marketing budget: <strong id="mkt-readout-value">{exampleBudget} / yr</strong>
+                  = <strong id="mkt-readout-value">{exampleBudget} / yr</strong>
                 </p>
                 <p class="field-error" id="mktPct-error" hidden></p>
               </div>
@@ -104,16 +103,18 @@ const description =
                   value={formatInputNumber(DEFAULTS.emails)}
                   aria-describedby="emails-help emails-error"
                 />
-                <p class="help" id="emails-help">Broadcasts and nurtures your team ships in a typical month.</p>
+                <p class="help" id="emails-help">Broadcasts and nurtures in a typical month.</p>
                 <p class="field-error" id="emails-error" hidden></p>
               </div>
 
               <div class="rev-block span-2">
-                <label class="check">
-                  <input id="useOwnRev" type="checkbox" />
-                  <span>I know our email-influenced revenue %</span>
-                </label>
-                <p class="locked" id="bench-readout">Benchmark: {BENCH_REV_PCT}% of ARR</p>
+                <div class="rev-row">
+                  <label class="check">
+                    <input id="useOwnRev" type="checkbox" aria-describedby="bench-readout" />
+                    <span>I know our email-influenced revenue %</span>
+                  </label>
+                  <p class="locked" id="bench-readout">Using the {BENCH_REV_PCT}% of ARR benchmark</p>
+                </div>
                 <div class="field" id="rev-field" hidden>
                   <label for="revPct">Email-influenced revenue (% of ARR)</label>
                   <input
@@ -124,22 +125,25 @@ const description =
                     spellcheck="false"
                     placeholder={`Benchmark: ${BENCH_REV_PCT}`}
                     value={formatInputNumber(DEFAULTS.revPct)}
-                    aria-describedby="revPct-help revPct-error"
+                    aria-describedby="revPct-error"
                   />
                   <p class="field-error" id="revPct-error" hidden></p>
                 </div>
-                <p class="note" id="revPct-help">
-                  Most teams don't know this number. 2.6% is a conservative benchmark: the midpoint of HockeyStack's 2.24% of B2B SaaS revenue attributed to email and Dreamdata's 3% of leads with email as the last touch. It counts revenue credited directly to email.
-                </p>
+                <details class="why">
+                  <summary>Why {BENCH_REV_PCT}%?</summary>
+                  <p class="note">
+                    Most teams don't know this number. {BENCH_REV_PCT}% is a conservative benchmark: the midpoint of HockeyStack's 2.24% of B2B SaaS revenue attributed to email and Dreamdata's 3% of leads with email as the last touch. It counts revenue credited directly to email.
+                  </p>
+                </details>
               </div>
             </div>
           </fieldset>
 
           <fieldset class="calc-card">
-            <legend>Tools and outside help</legend>
+            <legend>What email costs you</legend>
             <div class="fields">
               <div class="field">
-                <label for="esp">Email platform (ESP/MAP) annual cost</label>
+                <label for="esp">Email platform (ESP/MAP) / yr</label>
                 <input
                   id="esp"
                   name="esp"
@@ -149,12 +153,12 @@ const description =
                   value={formatInputNumber(DEFAULTS.esp)}
                   aria-describedby="esp-help esp-error"
                 />
-                <p class="help" id="esp-help">What you pay per year for HubSpot, Customer.io, Marketo or similar.</p>
+                <p class="help" id="esp-help">HubSpot, Customer.io, Marketo or similar.</p>
                 <p class="field-error" id="esp-error" hidden></p>
               </div>
 
               <div class="field">
-                <label for="addons">Other email tools</label>
+                <label for="addons">Other email tools / yr</label>
                 <input
                   id="addons"
                   name="addons"
@@ -164,32 +168,12 @@ const description =
                   value={formatInputNumber(DEFAULTS.addons)}
                   aria-describedby="addons-help addons-error"
                 />
-                <p class="help" id="addons-help">Deliverability, design, data sync and similar tools.</p>
+                <p class="help" id="addons-help">Deliverability, design, data sync.</p>
                 <p class="field-error" id="addons-error" hidden></p>
               </div>
 
-              <div class="field span-2">
-                <label for="agency">Agency, contractor or fractional email help</label>
-                <input
-                  id="agency"
-                  name="agency"
-                  type="text"
-                  inputmode="decimal"
-                  spellcheck="false"
-                  value={formatInputNumber(DEFAULTS.agency)}
-                  aria-describedby="agency-help agency-error"
-                />
-                <p class="help" id="agency-help">Yearly cost of any outside email help you pay for today.</p>
-                <p class="field-error" id="agency-error" hidden></p>
-              </div>
-            </div>
-          </fieldset>
-
-          <fieldset class="calc-card">
-            <legend>Internal team time</legend>
-            <div class="fields">
-              <div class="field span-2">
-                <label for="sal">Combined internal email salaries</label>
+              <div class="field">
+                <label for="sal">Internal salaries spent on email / yr</label>
                 <input
                   id="sal"
                   name="sal"
@@ -200,13 +184,13 @@ const description =
                   aria-describedby="sal-help sal-error"
                 />
                 <p class="help" id="sal-help">
-                  Add up each person's base salary × the share of their time spent on email. Example: $132k × 100% + $116k × 25% = $161,000.
+                  Each salary × its share of time on email. E.g. $132k full time + $116k at 25% = $161,000.
                 </p>
                 <p class="field-error" id="sal-error" hidden></p>
               </div>
 
               <div class="field">
-                <label for="burden">Benefits and payroll load</label>
+                <label for="burden">Benefits and payroll load (%)</label>
                 <input
                   id="burden"
                   name="burden"
@@ -214,24 +198,37 @@ const description =
                   inputmode="decimal"
                   spellcheck="false"
                   value={formatInputNumber(DEFAULTS.burden)}
-                  aria-describedby="burden-help labor-readout burden-error"
+                  aria-describedby="labor-readout burden-error"
                 />
-                <p class="help" id="burden-help">Added on top of salaries.</p>
                 <p class="readout" id="labor-readout">
-                  Loaded internal email labor: <strong id="labor-readout-value">{exampleLabor} / yr</strong>
+                  Loaded team cost: <strong id="labor-readout-value">{exampleLabor} / yr</strong>
                 </p>
                 <p class="field-error" id="burden-error" hidden></p>
+              </div>
+
+              <div class="field span-2">
+                <label for="agency">Agency, contractor or fractional help / yr</label>
+                <input
+                  id="agency"
+                  name="agency"
+                  type="text"
+                  inputmode="decimal"
+                  spellcheck="false"
+                  value={formatInputNumber(DEFAULTS.agency)}
+                  aria-describedby="agency-error"
+                />
+                <p class="field-error" id="agency-error" hidden></p>
               </div>
             </div>
           </fieldset>
 
           <details class="calc-card" id="assumptions">
-            <summary>Advanced assumptions</summary>
+            <summary>Lean setup assumptions</summary>
             <div class="details-body">
-              <p class="note">These start from Boost My Email's planning defaults. Change a figure if you have your own.</p>
-              <div class="fields">
+              <p class="note">Used only for the lean comparison. Your grade doesn't use them.</p>
+              <div class="fields fields-3">
                 <div class="field">
-                  <label for="lean">Leaner email tool</label>
+                  <label for="lean">Leaner email tool / yr</label>
                   <input
                     id="lean"
                     name="lean"
@@ -239,14 +236,13 @@ const description =
                     inputmode="decimal"
                     spellcheck="false"
                     value={formatInputNumber(DEFAULTS.lean)}
-                    aria-describedby="lean-help lean-error"
+                    aria-describedby="lean-error"
                   />
-                  <p class="help" id="lean-help">Yearly cost of a leaner email tool. Leave it if you're not sure.</p>
                   <p class="field-error" id="lean-error" hidden></p>
                 </div>
 
                 <div class="field">
-                  <label for="frac">Fractional retainer</label>
+                  <label for="frac">Fractional retainer / month</label>
                   <input
                     id="frac"
                     name="frac"
@@ -256,12 +252,12 @@ const description =
                     value={formatInputNumber(DEFAULTS.frac)}
                     aria-describedby="frac-help frac-error"
                   />
-                  <p class="help" id="frac-help">Boost My Email's Fractional Lifecycle Email rate for new clients.</p>
+                  <p class="help" id="frac-help">Boost My Email's rate for new clients.</p>
                   <p class="field-error" id="frac-error" hidden></p>
                 </div>
 
                 <div class="field">
-                  <label for="migrate">One-time migration cost</label>
+                  <label for="migrate">One-time migration</label>
                   <input
                     id="migrate"
                     name="migrate"
@@ -271,9 +267,7 @@ const description =
                     value={formatInputNumber(DEFAULTS.migrate)}
                     aria-describedby="migrate-help migrate-error"
                   />
-                  <p class="help" id="migrate-help">
-                    One-off cost to move platforms and rebuild automations. Counted against Year 1 only.
-                  </p>
+                  <p class="help" id="migrate-help">Counted against Year 1 only.</p>
                   <p class="field-error" id="migrate-error" hidden></p>
                 </div>
               </div>
@@ -282,11 +276,9 @@ const description =
 
           <div class="submit-row">
             <button type="submit" class="btn-primary" id="calc-submit">Calculate my grade</button>
+            <p class="privacy">Runs in your browser. Nothing is stored or sent.</p>
             <p class="stale" id="stale-hint" hidden aria-live="polite">Inputs changed. Calculate again.</p>
           </div>
-          <p class="privacy">
-            Calculated in your browser. Nothing is stored or sent. A blank field uses the example value. ARR is required.
-          </p>
         </form>
 
         <div id="results" class="results" hidden aria-live="polite">
@@ -298,8 +290,6 @@ const description =
                 <span class="sr-only" id="grade-sr"></span><span id="grade-label"></span>
               </h2>
               <p class="grade-summary" id="grade-summary"></p>
-              <p class="grade-basis" id="grade-basis"></p>
-              <p class="callout" id="underinvest-note" hidden></p>
               <ol class="scale" id="grade-scale" hidden aria-hidden="true">
                 <li data-grade="A+">A+</li>
                 <li data-grade="A">A</li>
@@ -308,199 +298,74 @@ const description =
                 <li data-grade="D">D</li>
                 <li data-grade="F">F</li>
               </ol>
-              <p class="arr-note" id="arr-note" hidden></p>
+              <p class="callout" id="underinvest-note" hidden></p>
             </div>
+            <dl class="equation">
+              <div>
+                <dt>Email-influenced revenue / yr</dt>
+                <dd id="h-rev">—</dd>
+              </div>
+              <span class="op" aria-hidden="true">÷</span>
+              <div>
+                <dt>Fully loaded email spend / yr</dt>
+                <dd id="h-spend">—</dd>
+              </div>
+              <span class="op" aria-hidden="true">=</span>
+              <div>
+                <dt>Return per $1</dt>
+                <dd id="h-roi">—</dd>
+              </div>
+            </dl>
+            <p class="grade-basis" id="grade-basis"></p>
+            <p class="arr-note" id="arr-note" hidden></p>
           </article>
 
-          <section>
-            <h2 class="block-title">Supporting numbers</h2>
-            <div class="metric-grid">
-              <article class="metric">
-                <p class="metric-label">Fully loaded email spend / yr</p>
-                <p class="metric-value" id="m-spend">—</p>
-                <p class="metric-detail" id="m-spend-detail"></p>
-              </article>
-              <article class="metric">
-                <p class="metric-label">Share of marketing budget</p>
-                <p class="metric-value" id="m-budget">—</p>
-              </article>
-              <article class="metric">
-                <p class="metric-label">Share of ARR</p>
-                <p class="metric-value" id="m-arr">—</p>
-              </article>
-              <article class="metric">
-                <p class="metric-label">People and agency share of TCO</p>
-                <p class="metric-value" id="m-people">—</p>
-              </article>
-              <article class="metric">
-                <p class="metric-label">Tool cost per contact / yr</p>
-                <p class="metric-value" id="m-contact">—</p>
-              </article>
-              <article class="metric">
-                <p class="metric-label">Loaded cost per email shipped</p>
-                <p class="metric-value" id="m-email">—</p>
-              </article>
-              <article class="metric">
-                <p class="metric-label">Influenced revenue ÷ TCO</p>
-                <p class="metric-value" id="m-roi">—</p>
-              </article>
-              <article class="metric">
-                <p class="metric-label">Email-influenced revenue / yr</p>
-                <p class="metric-value" id="m-rev">—</p>
-                <p class="metric-detail" id="m-rev-detail"></p>
-              </article>
-              <article class="metric">
-                <p class="metric-label">Total marketing budget / yr</p>
-                <p class="metric-value" id="m-mkt">—</p>
-              </article>
+          <section aria-labelledby="money-heading">
+            <h2 class="block-title" id="money-heading">Where the money goes</h2>
+            <div class="panel">
+              <div class="stack" aria-hidden="true">
+                <span class="seg seg-tools" id="seg-tools"></span>
+                <span class="seg seg-team" id="seg-team"></span>
+                <span class="seg seg-outside" id="seg-outside"></span>
+              </div>
+              <ul class="legend">
+                <li><span class="swatch seg-tools"></span>Tools <strong id="leg-tools"></strong></li>
+                <li><span class="swatch seg-team"></span>Internal team <strong id="leg-team"></strong></li>
+                <li><span class="swatch seg-outside"></span>Outside help <strong id="leg-outside"></strong></li>
+              </ul>
             </div>
           </section>
 
-          <section>
-            <h2 class="block-title">Current state and a lean setup</h2>
-            <p class="scroll-hint">Scroll sideways for every column.</p>
-            <div class="table-scroll" tabindex="0" aria-label="Comparison of current spend and a lean setup. Scroll horizontally for every column.">
+          <section aria-labelledby="checks-heading">
+            <h2 class="block-title" id="checks-heading">Health checks</h2>
+            <ul class="checks" id="checks"></ul>
+          </section>
+
+          <section aria-labelledby="lean-heading">
+            <h2 class="block-title" id="lean-heading">The lean alternative</h2>
+            <div class="panel">
+              <p class="lean-title" id="lean-title"></p>
+              <p class="lean-sub" id="lean-sub"></p>
               <table>
-                <caption class="sr-only">Current email spend compared with a new lean setup</caption>
+                <caption class="sr-only">Your current email spend compared with a lean setup</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Metric</th>
+                    <th scope="col"><span class="sr-only">Metric</span></th>
                     <th class="num" scope="col">Current</th>
-                    <th class="num" scope="col">New lean</th>
-                    <th class="num" scope="col">Difference</th>
+                    <th class="num" scope="col">Lean</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">Fully loaded email spend / yr</th>
-                    <td class="num" id="spend-cur"></td>
-                    <td class="num" id="spend-lean"></td>
-                    <td class="num" id="spend-diff"></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Share of marketing budget</th>
-                    <td class="num" id="budget-cur"></td>
-                    <td class="num" id="budget-lean"></td>
-                    <td class="num" id="budget-diff"></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Share of ARR</th>
-                    <td class="num" id="arrshare-cur"></td>
-                    <td class="num" id="arrshare-lean"></td>
-                    <td class="num" id="arrshare-diff"></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">People and agency share of TCO</th>
-                    <td class="num" id="people-cur"></td>
-                    <td class="num" id="people-lean"></td>
-                    <td class="num" id="people-diff"></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Tool cost per contact / yr</th>
-                    <td class="num" id="contact-cur"></td>
-                    <td class="num" id="contact-lean"></td>
-                    <td class="num" id="contact-diff"></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Loaded cost per email shipped</th>
-                    <td class="num" id="email-cur"></td>
-                    <td class="num" id="email-lean"></td>
-                    <td class="num" id="email-diff"></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Influenced revenue ÷ TCO</th>
-                    <td class="num" id="roi-cur"></td>
-                    <td class="num" id="roi-lean"></td>
-                    <td class="num" id="roi-diff"></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Budget freed / yr</th>
-                    <td class="num" id="freed-cur"></td>
-                    <td class="num" id="freed-lean"></td>
-                    <td class="num" id="freed-diff"></td>
-                  </tr>
-                  <tr>
-                    <th scope="row" id="year1-label">Year 1 net after migration</th>
-                    <td class="num" id="year1-cur"></td>
-                    <td class="num" id="year1-lean"></td>
-                    <td class="num" id="year1-diff"></td>
-                  </tr>
-                </tbody>
+                <tbody id="lean-rows"></tbody>
               </table>
+              <p class="footnote" id="lean-tooling"></p>
+              <p class="footnote" id="lean-foot"></p>
             </div>
-            <p class="footnote" id="compare-footnote"></p>
           </section>
 
-          <section>
-            <h2 class="block-title">Spend by setup</h2>
-            <div class="bars">
-              <div class="bar-row">
-                <p class="bar-name">A. Current</p>
-                <div class="bar-track"><span class="bar-fill bar-fill-a" id="bar-a"></span></div>
-                <p class="bar-val" id="bar-a-val"></p>
-              </div>
-              <div class="bar-row">
-                <p class="bar-name">B. Leaner tooling only</p>
-                <div class="bar-track"><span class="bar-fill bar-fill-b" id="bar-b"></span></div>
-                <p class="bar-val" id="bar-b-val"></p>
-              </div>
-              <div class="bar-row">
-                <p class="bar-name">C. Lean tool + fractional</p>
-                <div class="bar-track"><span class="bar-fill bar-fill-c" id="bar-c"></span></div>
-                <p class="bar-val" id="bar-c-val"></p>
-              </div>
-            </div>
-            <p class="bar-note" id="bar-note"></p>
-          </section>
-
-          <section>
-            <h2 class="block-title">Benchmark checks</h2>
-            <ul class="rubric">
-              <li>
-                <div>
-                  <p class="rubric-check">Email TCO as % of marketing budget</p>
-                  <p class="rubric-meta">
-                    <span id="rubric-budget-val">—</span>
-                    <span class="rubric-band">Green under 15%. Review 15–25%. Red flag over 25%.</span>
-                  </p>
-                </div>
-                <span class="pill" id="rubric-budget-pill">—</span>
-              </li>
-              <li>
-                <div>
-                  <p class="rubric-check">Email TCO as % of ARR</p>
-                  <p class="rubric-meta">
-                    <span id="rubric-arr-val">—</span>
-                    <span class="rubric-band">Green under 1.5%. Review 1.5–3%. Red flag over 3%.</span>
-                  </p>
-                </div>
-                <span class="pill" id="rubric-arr-pill">—</span>
-              </li>
-              <li>
-                <div>
-                  <p class="rubric-check">Tool cost per marketing contact / yr</p>
-                  <p class="rubric-meta">
-                    <span id="rubric-contact-val">—</span>
-                    <span class="rubric-band">Green under $0.25. Review $0.25–$0.75. Red flag over $0.75.</span>
-                  </p>
-                </div>
-                <span class="pill" id="rubric-contact-pill">—</span>
-              </li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 class="block-title">Notes from the numbers</h2>
-            <ul class="flags" id="flags"></ul>
-          </section>
-
-          <section class="meaning" id="meaning">
-            <p class="eyebrow">What this result means</p>
-            <h2 id="meaning-title"></h2>
-            <div id="meaning-paras"></div>
-            <h3 id="steps-heading">Next steps</h3>
-            <ol class="steps" id="meaning-steps"></ol>
-            <div id="meaning-notes"></div>
+          <section class="next" aria-labelledby="steps-heading">
+            <h2 class="block-title" id="steps-heading">Next steps</h2>
+            <p class="next-intro" id="steps-intro"></p>
+            <ol class="steps" id="steps"></ol>
             <div class="results-cta">
               <a class="btn-primary" href="https://calendly.com/boostmyemail" target="_blank" rel="noopener noreferrer">
                 Book a free review of your numbers
@@ -510,16 +375,17 @@ const description =
             </div>
           </section>
 
-          <section class="method">
+          <details class="method">
+            <summary>How this is calculated</summary>
             <p>
-              How this is calculated: fully loaded email spend = email platform + other email tools + internal salaries on email × (1 + benefits load) + agency or fractional spend. Email-influenced revenue = ARR × 2.6% unless you enter your own figure. 2.6% is the midpoint of HockeyStack (2.24% of B2B SaaS revenue attributed to email, 153 companies) and Dreamdata (3% of leads with email as last touch). It is a conservative estimate of revenue credited directly to email. Applying it to total ARR assumes email's share of new customers carries through their lifetime. Return figures that leave out salaries, like the often-quoted $36 to $42 per $1, are not comparable. The grade bands and warning thresholds are Boost My Email's proposed benchmarks, based on published SaaS spend and attribution research.
+              Fully loaded email spend = email platform + other email tools + internal salaries on email × (1 + benefits load) + agency or fractional spend. Email-influenced revenue = ARR × {BENCH_REV_PCT}% unless you enter your own figure. {BENCH_REV_PCT}% is the midpoint of HockeyStack (2.24% of B2B SaaS revenue attributed to email, 153 companies) and Dreamdata (3% of leads with email as last touch). It is a conservative estimate of revenue credited directly to email. Applying it to total ARR assumes email's share of new customers carries through their lifetime. Return figures that leave out salaries, like the often-quoted $36 to $42 per $1, are not comparable. The grade bands and warning thresholds are Boost My Email's proposed benchmarks, based on published SaaS spend and attribution research.
             </p>
-          </section>
+          </details>
         </div>
       </div>
     </section>
 
-    <section class="section-cta">
+    <section class="section-cta" id="page-cta">
       <div class="container container-narrow">
         <h2>Walk through these numbers with someone who runs lifecycle email.</h2>
         <p class="cta-sub">
@@ -543,10 +409,8 @@ const description =
     FIELD_KEYS,
     parseLoose,
     usd,
-    type ColumnTrio,
     type FieldKey,
     type Report,
-    type RubricStatus,
     type TextPart,
   } from "../lib/email-investment";
 
@@ -569,17 +433,10 @@ const description =
   function updateReadouts() {
     const arr = previewNumber("arr", null);
     const mktPct = previewNumber("mktPct", DEFAULTS.mktPct);
-    const budget = document.getElementById("mkt-readout-value");
-    if (budget) {
-      budget.textContent = arr == null || mktPct == null ? "—" : `${usd((arr * mktPct) / 100)} / yr`;
-    }
+    text("mkt-readout-value", arr == null || mktPct == null ? "—" : `${usd((arr * mktPct) / 100)} / yr`);
     const sal = previewNumber("sal", DEFAULTS.sal);
     const burden = previewNumber("burden", DEFAULTS.burden);
-    const labor = document.getElementById("labor-readout-value");
-    if (labor) {
-      labor.textContent =
-        sal == null || burden == null ? "—" : `${usd(sal * (1 + burden / 100))} / yr`;
-    }
+    text("labor-readout-value", sal == null || burden == null ? "—" : `${usd(sal * (1 + burden / 100))} / yr`);
   }
 
   function snapshot(): string {
@@ -628,152 +485,106 @@ const description =
     if (el) el.textContent = value;
   }
 
+  function showText(id: string, value: string | null) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = value == null;
+    el.textContent = value ?? "";
+  }
+
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, content = "") {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (content) node.textContent = content;
+    return node;
+  }
+
   function fillRich(id: string, parts: TextPart[]) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.replaceChildren();
-    for (const part of parts) {
-      if (part.strong) {
-        const strong = document.createElement("strong");
-        strong.textContent = part.text;
-        el.appendChild(strong);
-      } else {
-        el.appendChild(document.createTextNode(part.text));
-      }
-    }
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.replaceChildren(
+      ...parts.map((part) => (part.strong ? el("strong", "", part.text) : document.createTextNode(part.text))),
+    );
   }
 
-  function fillTrio(prefix: string, trio: ColumnTrio) {
-    text(`${prefix}-cur`, trio.current);
-    text(`${prefix}-lean`, trio.lean);
-    text(`${prefix}-diff`, trio.diff);
-  }
-
-  function setPill(id: string, status: RubricStatus) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.textContent = status;
-    el.className = `pill pill-${status.toLowerCase()}`;
-  }
-
-  function setWidth(id: string, width: number) {
-    const el = document.getElementById(id) as HTMLElement | null;
-    if (el) el.style.width = `${width.toFixed(1)}%`;
-  }
-
-  function fillLines(id: string, lines: string[], className: string) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.replaceChildren();
-    for (const line of lines) {
-      const node = document.createElement(className === "li" ? "li" : "p");
-      if (className !== "li") node.className = className;
-      node.textContent = line;
-      el.appendChild(node);
-    }
-  }
-
-  function render(report: Report) {
-    const card = document.getElementById("grade-card");
-    card?.setAttribute("data-tone", report.grade.tone);
+  function renderGrade(report: Report) {
+    document.getElementById("grade-card")?.setAttribute("data-tone", report.grade.tone);
+    const graded = report.grade.grade !== "—";
     text("grade-letter", report.grade.grade);
-    if (report.grade.grade === "—") {
-      text("grade-sr", "");
-      text("grade-label", report.grade.label);
-    } else {
-      text("grade-sr", `Grade ${report.grade.grade}. `);
-      text("grade-label", report.grade.label);
-    }
+    text("grade-sr", graded ? `Grade ${report.grade.grade}. ` : "");
+    text("grade-label", report.grade.label);
     fillRich("grade-summary", report.summary);
+    text("h-rev", report.headline.revenue);
+    text("h-spend", report.headline.spend);
+    text("h-roi", report.headline.roi);
     text("grade-basis", report.basis);
-
-    const under = document.getElementById("underinvest-note");
-    if (under) {
-      under.hidden = report.underinvestment == null;
-      under.textContent = report.underinvestment ?? "";
-    }
+    showText("underinvest-note", report.underinvestment);
+    showText("arr-note", report.arrNote);
 
     const scale = document.getElementById("grade-scale");
     if (scale) {
-      scale.hidden = report.grade.grade === "—";
+      scale.hidden = !graded;
       scale.querySelectorAll("li").forEach((item) => {
         item.classList.toggle("is-active", item.getAttribute("data-grade") === report.grade.grade);
       });
     }
+  }
 
-    const arrNote = document.getElementById("arr-note");
-    if (arrNote) {
-      arrNote.hidden = report.arrNote == null;
-      arrNote.textContent = report.arrNote ?? "";
-    }
-
-    text("m-spend", report.metrics.spend);
-    text("m-spend-detail", report.metrics.spendDetail);
-    text("m-budget", report.metrics.budgetShare);
-    text("m-arr", report.metrics.arrShare);
-    text("m-people", report.metrics.peopleShare);
-    text("m-contact", report.metrics.perContact);
-    text("m-email", report.metrics.perEmail);
-    text("m-roi", report.metrics.roi);
-    text("m-rev", report.metrics.revenue);
-    text("m-rev-detail", report.metrics.revenueDetail);
-    text("m-mkt", report.metrics.marketingBudget);
-
-    fillTrio("spend", report.comparison.spend);
-    fillTrio("budget", report.comparison.budgetShare);
-    fillTrio("arrshare", report.comparison.arrShare);
-    fillTrio("people", report.comparison.peopleShare);
-    fillTrio("contact", report.comparison.perContact);
-    fillTrio("email", report.comparison.perEmail);
-    fillTrio("roi", report.comparison.roi);
-    fillTrio("freed", report.comparison.freed);
-    fillTrio("year1", report.comparison.year1);
-    text("year1-label", report.comparison.year1Label);
-    text("compare-footnote", report.comparison.footnote);
-
-    setWidth("bar-a", report.bars.a);
-    setWidth("bar-b", report.bars.b);
-    setWidth("bar-c", report.bars.c);
-    text("bar-a-val", report.bars.aValue);
-    text("bar-b-val", report.bars.bValue);
-    text("bar-c-val", report.bars.cValue);
-    text("bar-note", report.bars.note);
-
-    text("rubric-budget-val", report.metrics.budgetShare);
-    text("rubric-arr-val", report.metrics.arrShare);
-    text("rubric-contact-val", report.metrics.perContact);
-    setPill("rubric-budget-pill", report.rubric.budget);
-    setPill("rubric-arr-pill", report.rubric.arr);
-    setPill("rubric-contact-pill", report.rubric.contact);
-
-    const flags = document.getElementById("flags");
-    if (flags) {
-      flags.replaceChildren();
-      for (const flag of report.flags) {
-        const item = document.createElement("li");
-        item.className = `flag flag-${flag.tone}`;
-        const title = document.createElement("p");
-        title.className = "flag-title";
-        title.textContent = flag.title;
-        const detail = document.createElement("p");
-        detail.className = "flag-detail";
-        detail.textContent = flag.detail;
-        item.append(title, detail);
-        flags.appendChild(item);
+  function renderBreakdown(report: Report) {
+    for (const part of report.breakdown) {
+      const seg = document.getElementById(`seg-${part.key}`);
+      if (seg) {
+        seg.style.flexGrow = String(part.share);
+        seg.hidden = part.share <= 0;
       }
+      text(`leg-${part.key}`, `${part.value} · ${Math.round(part.share * 100)}%`);
     }
+  }
 
-    text("meaning-title", report.meaning.title);
-    fillLines("meaning-paras", report.meaning.paragraphs, "meaning-copy");
-    fillLines("meaning-steps", report.meaning.steps, "li");
-    fillLines("meaning-notes", report.meaning.notes, "meaning-note");
-    const stepsHeading = document.getElementById("steps-heading");
-    const steps = document.getElementById("meaning-steps");
-    if (stepsHeading && steps) {
-      const empty = report.meaning.steps.length === 0;
-      stepsHeading.hidden = empty;
-      steps.hidden = empty;
-    }
+  function renderChecks(report: Report) {
+    const list = document.getElementById("checks");
+    if (!list) return;
+    list.replaceChildren(
+      ...report.checks.map((check) => {
+        const item = el("li", `check-row check-${check.status.toLowerCase()}`);
+        const body = el("div", "check-body");
+        const head = el("p", "check-head");
+        head.append(el("span", "check-label", check.label), el("span", "check-value", check.value));
+        body.append(head, el("p", "check-detail", check.detail), el("p", "check-band", check.band));
+        item.append(body, el("span", `pill pill-${check.status.toLowerCase()}`, check.status));
+        return item;
+      }),
+    );
+  }
+
+  function renderLean(report: Report) {
+    text("lean-title", report.lean.title);
+    showText("lean-sub", report.lean.subtitle);
+    showText("lean-tooling", report.lean.toolingNote);
+    text("lean-foot", report.lean.footnote);
+    const rows = document.getElementById("lean-rows");
+    rows?.replaceChildren(
+      ...report.lean.rows.map((row) => {
+        const tr = el("tr", "");
+        const th = el("th", "", row.label);
+        th.scope = "row";
+        tr.append(th, el("td", "num", row.current), el("td", "num num-lean", row.lean));
+        return tr;
+      }),
+    );
+  }
+
+  function renderSteps(report: Report) {
+    showText("steps-intro", report.nextSteps.intro);
+    document.getElementById("steps")?.replaceChildren(...report.nextSteps.steps.map((step) => el("li", "", step)));
+  }
+
+  function render(report: Report) {
+    renderGrade(report);
+    renderBreakdown(report);
+    renderChecks(report);
+    renderLean(report);
+    renderSteps(report);
   }
 
   form.addEventListener("input", (event) => {
@@ -812,6 +623,8 @@ const description =
     render(buildReport(result.values));
     submittedSnapshot = snapshot();
     updateStale();
+    const pageCta = document.getElementById("page-cta");
+    if (pageCta) pageCta.hidden = true;
     const results = document.getElementById("results") as HTMLElement;
     results.hidden = false;
     results.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -915,7 +728,20 @@ const description =
     color: rgba(255,255,255,0.78); font-size: 13px;
   }
 
-  .eic .submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 8px; }
+  .eic .rev-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+  .eic .rev-row .locked { margin: 0; }
+  .eic .rev-block #rev-field { margin-top: 8px; max-width: calc(50% - 12px); }
+  .eic .why { margin-top: 10px; }
+  .eic .why > summary {
+    cursor: pointer; display: inline-block; font-size: 13px; color: rgba(255,255,255,0.72);
+    text-decoration: underline; text-underline-offset: 3px; padding: 4px 0;
+  }
+  .eic .why > summary::-webkit-details-marker { display: none; }
+  .eic .why > summary::marker { content: ""; }
+  .eic .why .note { margin-top: 6px; }
+  .eic .fields-3 { grid-template-columns: repeat(3, 1fr); }
+
+  .eic .submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
   .eic .btn-primary {
     display: inline-flex; align-items: center; justify-content: center; background: #A10100; color: #fff;
     border: none; border-radius: 999px; padding: 14px 28px; font-family: var(--font-body);
@@ -924,15 +750,20 @@ const description =
   .eic .btn-primary:hover { background: #C41D1C; color: #fff; }
   .eic .btn-primary:active { transform: translateY(1px); }
   .eic .btn-large { padding: 16px 32px; font-size: 16px; }
-  .eic .stale { margin: 0; font-size: 14px; color: rgba(255,255,255,0.78); }
-  .eic .privacy { margin-top: 14px; max-width: 62ch; }
+  .eic .stale { margin: 0; font-size: 14px; color: #fff; font-weight: 500; }
+  .eic .submit-row .privacy { margin: 0; }
 
   .eic .results {
     margin-top: 56px; padding-top: 8px; display: flex; flex-direction: column; gap: 40px; scroll-margin-top: 84px;
   }
-  .eic .block-title { font-size: clamp(22px, 2.5vw, 30px); margin: 0 0 16px; letter-spacing: -0.015em; }
+  .eic .block-title { font-size: clamp(22px, 2.5vw, 28px); margin: 0 0 14px; letter-spacing: -0.015em; }
+  .eic .panel {
+    background: #1B1A23; border: 1px solid rgba(255,255,255,0.10); border-radius: 12px; padding: 20px 22px;
+  }
+
+  /* Grade */
   .eic .grade-card {
-    display: grid; grid-template-columns: auto 1fr; gap: 4px 32px; align-items: center;
+    display: grid; grid-template-columns: auto 1fr; gap: 4px 32px; align-items: start;
     background: #1B1A23; border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 28px 32px;
   }
   .eic .grade-card[data-tone="caution"],
@@ -941,98 +772,70 @@ const description =
   }
   .eic .grade-eyebrow { grid-column: 1 / -1; margin-bottom: 4px; }
   .eic .grade-letter {
-    margin: 0; font-family: var(--font-heading); font-weight: 500; font-size: 96px; line-height: 0.85;
-    letter-spacing: -0.04em; text-align: center; color: #fff;
+    margin: 0; font-family: var(--font-heading); font-weight: 500; font-size: 112px; line-height: 0.85;
+    letter-spacing: -0.04em; text-align: center; color: #fff; min-width: 1.2em;
   }
   .eic .grade-copy h2 {
-    font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -0.015em; margin: 0 0 10px; text-wrap: balance;
+    font-size: clamp(24px, 2.6vw, 32px); letter-spacing: -0.015em; margin: 0 0 10px; text-wrap: balance;
   }
   .eic .grade-summary { margin: 0; font-size: 16px; line-height: 1.55; color: rgba(255,255,255,0.86); }
   .eic .grade-summary strong { font-weight: 500; color: #fff; }
-  .eic .grade-basis { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.66); }
   .eic .callout {
     margin: 14px 0 0; padding: 12px 14px; background: rgba(255,255,255,0.06); border-radius: 8px;
     color: rgba(255,255,255,0.88); font-size: 14px; line-height: 1.55;
   }
-  .eic .arr-note { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: rgba(255,255,255,0.62); }
   .eic .scale {
-    display: flex; gap: 6px; list-style: none; margin: 18px 0 0; padding: 0; width: min(100%, 420px);
+    display: flex; gap: 6px; list-style: none; margin: 16px 0 0; padding: 0; width: min(100%, 420px);
   }
   .eic .scale li {
     flex: 1; text-align: center; font-family: var(--font-heading); font-size: 13px; font-weight: 500;
     color: rgba(255,255,255,0.35); padding-bottom: 8px; border-bottom: 2px solid rgba(255,255,255,0.12);
   }
   .eic .scale li.is-active { color: #fff; border-bottom-color: #fff; }
-  .eic #grade-heading:focus { outline: none; }
-  .eic #grade-heading:focus-visible { outline: 2px solid rgba(255,255,255,0.4); outline-offset: 4px; }
-
-  .eic .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .eic .metric {
-    background: #1B1A23; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px 18px 18px;
+  .eic .equation {
+    grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 16px; margin: 24px 0 0;
+    padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.10);
   }
-  .eic .metric-label {
-    margin: 0 0 8px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(255,255,255,0.5);
-  }
-  .eic .metric-value {
+  .eic .equation > div { flex: 1; min-width: 0; }
+  .eic .equation dt { font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 6px; }
+  .eic .equation dd {
     margin: 0; font-family: var(--font-heading); font-size: 28px; letter-spacing: -0.02em; color: #fff;
     font-variant-numeric: tabular-nums; line-height: 1.15;
   }
-  .eic .metric-detail { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.62); }
+  .eic .equation .op { font-family: var(--font-heading); font-size: 24px; color: rgba(255,255,255,0.4); padding-bottom: 2px; }
+  .eic .grade-basis, .eic .arr-note {
+    grid-column: 1 / -1; margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,0.62);
+  }
+  .eic #grade-heading:focus { outline: none; }
+  .eic #grade-heading:focus-visible { outline: 2px solid rgba(255,255,255,0.4); outline-offset: 4px; }
 
-  .eic .scroll-hint { display: none; margin: 0 0 8px; font-size: 13px; color: rgba(255,255,255,0.55); }
-  .eic .table-scroll {
-    overflow-x: auto; border: 1px solid rgba(255,255,255,0.10); border-radius: 12px; background: #1B1A23;
-  }
-  .eic table { width: 100%; min-width: 680px; border-collapse: collapse; }
-  .eic th, .eic td {
-    padding: 13px 16px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06);
-    font-size: 14px; vertical-align: top; font-weight: 400;
-  }
-  .eic thead th {
-    font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
-    color: rgba(255,255,255,0.45); background: #1B1A23;
-  }
-  .eic tbody th { color: #fff; font-weight: 500; background: #1B1A23; }
-  .eic td { color: rgba(255,255,255,0.8); }
-  .eic .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .eic tr:last-child th, .eic tr:last-child td { border-bottom: none; }
-  .eic thead th:first-child, .eic tbody th {
-    position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 0 rgba(255,255,255,0.06);
-  }
-  .eic .footnote, .eic .bar-note {
-    margin: 12px 0 0; font-size: 13px; line-height: 1.55; color: rgba(255,255,255,0.62); max-width: 78ch;
-  }
+  /* Where the money goes */
+  .eic .stack { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,0.08); gap: 2px; }
+  .eic .seg { flex: 0 0 0; flex-basis: 0; min-width: 0; }
+  .eic .seg-tools { background: rgba(255,255,255,0.72); }
+  .eic .seg-team { background: #A10100; }
+  .eic .seg-outside { background: rgba(255,255,255,0.32); }
+  .eic .legend { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; }
+  .eic .legend li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: rgba(255,255,255,0.72); }
+  .eic .legend strong { color: #fff; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .eic .swatch { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
 
-  .eic .bars {
-    background: #1B1A23; border: 1px solid rgba(255,255,255,0.10); border-radius: 12px; padding: 6px 18px;
+  /* Health checks */
+  .eic .checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .eic .check-row {
+    display: grid; grid-template-columns: 1fr auto; gap: 12px 16px; align-items: start;
+    background: #1B1A23; border: 1px solid rgba(255,255,255,0.08); border-left: 3px solid rgba(255,255,255,0.2);
+    border-radius: 0 12px 12px 0; padding: 14px 18px;
   }
-  .eic .bar-row {
-    display: grid; grid-template-columns: minmax(180px, 230px) 1fr auto; gap: 12px; align-items: center;
-    padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
-  }
-  .eic .bar-row:last-child { border-bottom: none; }
-  .eic .bar-name { margin: 0; color: #fff; font-size: 14px; }
-  .eic .bar-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
-  .eic .bar-fill { display: block; height: 100%; width: 0; border-radius: 999px; }
-  .eic .bar-fill-a { background: #A10100; }
-  .eic .bar-fill-b { background: rgba(255,255,255,0.38); }
-  .eic .bar-fill-c { background: rgba(255,255,255,0.72); }
-  .eic .bar-val {
-    margin: 0; min-width: 7.2em; text-align: right; font-size: 14px; color: rgba(255,255,255,0.82);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .eic .rubric, .eic .flags { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-  .eic .rubric li {
-    display: grid; grid-template-columns: 1fr auto; gap: 12px 16px; align-items: center;
-    background: #1B1A23; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px 18px;
-  }
-  .eic .rubric-check { margin: 0 0 4px; color: #fff; font-size: 15px; }
-  .eic .rubric-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
-  .eic .rubric-meta span:first-child { color: #fff; font-variant-numeric: tabular-nums; font-size: 14px; }
-  .eic .rubric-band { color: rgba(255,255,255,0.55); font-size: 13px; }
+  .eic .check-red { border-left-color: #A10100; }
+  .eic .check-green { border-left-color: rgba(186, 196, 186, 0.6); }
+  .eic .check-head { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .eic .check-label { color: #fff; font-size: 15px; font-weight: 500; }
+  .eic .check-value { color: #fff; font-family: var(--font-heading); font-size: 18px; font-variant-numeric: tabular-nums; }
+  .eic .check-detail { margin: 4px 0 0; color: rgba(255,255,255,0.72); font-size: 14px; line-height: 1.5; }
+  .eic .check-band { margin: 4px 0 0; color: rgba(255,255,255,0.45); font-size: 12px; }
   .eic .pill {
-    display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 10px;
+    display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 10px; margin-top: 2px;
     font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
     color: #fff; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
   }
@@ -1040,24 +843,29 @@ const description =
   .eic .pill-review { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.28); }
   .eic .pill-red { background: rgba(161,1,0,0.16); border-color: rgba(161,1,0,0.5); }
 
-  .eic .flag {
-    padding: 14px 16px; border-radius: 0 10px 10px 0; background: rgba(161,1,0,0.12); border-left: 2px solid #A10100;
+  /* Lean alternative */
+  .eic .lean-title { margin: 0; font-family: var(--font-heading); font-size: clamp(20px, 2.2vw, 24px); color: #fff; line-height: 1.3; text-wrap: balance; }
+  .eic .lean-sub { margin: 6px 0 0; font-size: 15px; color: rgba(255,255,255,0.72); }
+  .eic table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+  .eic th, .eic td {
+    padding: 11px 0; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 14px; font-weight: 400;
   }
-  .eic .flag-info, .eic .flag-ok {
-    background: rgba(255,255,255,0.04); border-left-color: rgba(255,255,255,0.28);
+  .eic thead th {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.45);
   }
-  .eic .flag-title { margin: 0; color: #fff; font-size: 15px; font-weight: 500; }
-  .eic .flag-detail { margin: 4px 0 0; color: rgba(255,255,255,0.68); font-size: 14px; line-height: 1.5; }
+  .eic tbody th { color: rgba(255,255,255,0.8); }
+  .eic td { color: rgba(255,255,255,0.8); }
+  .eic .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 16px; width: 22%; }
+  .eic td.num-lean { color: #fff; font-weight: 500; }
+  .eic tr:last-child th, .eic tr:last-child td { border-bottom: none; }
+  .eic .footnote { margin: 12px 0 0; font-size: 13px; line-height: 1.55; color: rgba(255,255,255,0.62); max-width: 78ch; }
 
-  .eic .meaning {
+  /* Next steps */
+  .eic .next {
     background: #1B1A23; border: 1px solid rgba(255,255,255,0.10); border-radius: 16px; padding: 28px;
   }
-  .eic .meaning h2 { font-size: clamp(24px, 3vw, 32px); margin: 0 0 12px; letter-spacing: -0.015em; text-wrap: balance; }
-  .eic .meaning h3 { font-size: 18px; margin: 22px 0 12px; }
-  .eic .meaning-copy, .eic .meaning-note {
-    margin: 0 0 12px; font-size: 16px; line-height: 1.65; color: rgba(255,255,255,0.78); max-width: 68ch;
-  }
-  .eic #meaning-notes { margin-top: 18px; }
+  .eic .next-intro { margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: rgba(255,255,255,0.78); max-width: 68ch; }
   .eic .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; counter-reset: step; }
   .eic .steps li {
     counter-increment: step; display: grid; grid-template-columns: 28px 1fr; gap: 12px;
@@ -1074,7 +882,14 @@ const description =
   .eic .cta-sub { margin: 0; font-size: 15px; line-height: 1.55; color: rgba(255,255,255,0.66); max-width: 42em; }
   .eic .text-link { color: #fff; text-decoration: underline; text-underline-offset: 3px; font-size: 15px; }
   .eic .text-link:hover { color: #C41D1C; }
-  .eic .method p { margin: 0; font-size: 13px; line-height: 1.65; color: rgba(255,255,255,0.62); max-width: 82ch; }
+
+  .eic .method > summary {
+    cursor: pointer; font-size: 14px; color: rgba(255,255,255,0.72); text-decoration: underline; text-underline-offset: 3px;
+    display: inline-block; padding: 4px 0;
+  }
+  .eic .method > summary::-webkit-details-marker { display: none; }
+  .eic .method > summary::marker { content: ""; }
+  .eic .method p { margin: 10px 0 0; font-size: 13px; line-height: 1.65; color: rgba(255,255,255,0.62); max-width: 82ch; }
 
   .eic .section-cta { border-top: 1px solid rgba(255,255,255,0.06); padding: 88px 0 104px; text-align: center; }
   .eic .section-cta h2 {
@@ -1083,26 +898,27 @@ const description =
   .eic .section-cta .cta-sub { margin: 0 auto 28px; font-size: 17px; }
   .eic .section-cta .text-link { display: inline-block; margin-top: 18px; }
 
-  @media (max-width: 900px) {
-    .eic .metric-grid { grid-template-columns: 1fr 1fr; }
-  }
   @media (max-width: 720px) {
     .eic .container { padding: 0 20px; }
     .eic .hero { padding: 48px 0 8px; }
     .eic .tool { padding-bottom: 56px; }
-    .eic .fields { grid-template-columns: 1fr; }
+    .eic .fields, .eic .fields-3 { grid-template-columns: 1fr; }
     .eic .span-2 { grid-column: auto; }
+    .eic .rev-block #rev-field { max-width: none; }
     .eic .calc-card { padding: 18px; }
     .eic .submit-row .btn-primary, .eic .results-cta .btn-primary, .eic .section-cta .btn-primary { width: 100%; }
     .eic .grade-card { grid-template-columns: 1fr; gap: 8px; padding: 22px 18px; }
     .eic .grade-letter { font-size: 72px; text-align: left; }
-    .eic .metric-grid { grid-template-columns: 1fr; }
-    .eic .scroll-hint { display: block; }
-    .eic .bar-row { grid-template-columns: 1fr auto; }
-    .eic .bar-track { grid-column: 1 / -1; }
-    .eic .rubric li { grid-template-columns: 1fr; }
+    .eic .equation { flex-direction: column; align-items: stretch; gap: 10px; }
+    .eic .equation > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .eic .equation dt { margin: 0; }
+    .eic .equation dd { font-size: 20px; }
+    .eic .equation .op { display: none; }
+    .eic .panel { padding: 18px; }
+    .eic .check-row { padding: 14px; }
+    .eic .num { width: auto; }
     .eic .section-cta { padding: 64px 0 72px; }
-    .eic .meaning { padding: 22px 18px; }
+    .eic .next { padding: 22px 18px; }
   }
 </style>
 </Layout>

@@ -44,9 +44,8 @@ export const ARR_BENCHMARK_NOTE =
 
 export const ARR_INPUT_MAX = 1_000_000_000;
 
+/** Warning signs shown as extra health checks only when crossed. */
 export const FLAG_THRESHOLDS = {
-  budgetShare: 0.25,
-  platformCostPerContact: 0.75,
   laborShareOfTco: 0.7,
   loadedCostPerEmail: 1500,
 } as const;
@@ -143,18 +142,27 @@ export type Computed = {
 
 export type TextPart = { text: string; strong?: boolean };
 
-export type FlagTone = "warning" | "info" | "ok";
+export type CheckStatus = "Green" | "Review" | "Red";
 
-export type Flag = {
-  code: number;
-  tone: FlagTone;
-  title: string;
+/** One row of the health checks: a benchmark band, or a warning sign. */
+export type Check = {
+  id: "budget" | "arr" | "contact" | "team" | "perEmail";
+  label: string;
+  value: string;
+  status: CheckStatus;
+  band: string;
   detail: string;
 };
 
-export type RubricStatus = "Green" | "Review" | "Red";
+export type CostPart = {
+  key: "tools" | "team" | "outside";
+  label: string;
+  value: string;
+  /** Share of fully loaded spend, 0 to 1. */
+  share: number;
+};
 
-export type ColumnTrio = { current: string; lean: string; diff: string };
+export type LeanRow = { label: string; current: string; lean: string };
 
 export type Report = {
   grade: GradeBand;
@@ -162,44 +170,17 @@ export type Report = {
   basis: string;
   underinvestment: string | null;
   arrNote: string | null;
-  metrics: {
-    spend: string;
-    spendDetail: string;
-    budgetShare: string;
-    arrShare: string;
-    peopleShare: string;
-    perContact: string;
-    perEmail: string;
-    roi: string;
-    revenue: string;
-    revenueDetail: string;
-    marketingBudget: string;
-  };
-  comparison: {
-    spend: ColumnTrio;
-    budgetShare: ColumnTrio;
-    arrShare: ColumnTrio;
-    peopleShare: ColumnTrio;
-    perContact: ColumnTrio;
-    perEmail: ColumnTrio;
-    roi: ColumnTrio;
-    freed: ColumnTrio;
-    year1: ColumnTrio;
-    year1Label: string;
+  headline: { revenue: string; spend: string; roi: string };
+  breakdown: CostPart[];
+  checks: Check[];
+  lean: {
+    title: string;
+    subtitle: string | null;
+    rows: LeanRow[];
+    toolingNote: string | null;
     footnote: string;
   };
-  bars: {
-    a: number;
-    b: number;
-    c: number;
-    aValue: string;
-    bValue: string;
-    cValue: string;
-    note: string;
-  };
-  rubric: { budget: RubricStatus; arr: RubricStatus; contact: RubricStatus };
-  flags: Flag[];
-  meaning: { title: string; paragraphs: string[]; steps: string[]; notes: string[] };
+  nextSteps: { intro: string | null; steps: string[] };
 };
 
 const MONEY_FIELDS: readonly FieldKey[] = [
@@ -239,26 +220,9 @@ export function pct(n: number): string {
   return `${(n * 100).toFixed(1).replace("-", "−")}%`;
 }
 
-export function pts(deltaRatio: number): string {
-  if (!Number.isFinite(deltaRatio)) return "—";
-  const value = deltaRatio * 100;
-  const abs = Math.abs(value).toFixed(1);
-  if (value > 0) return `+${abs} pts`;
-  if (value < 0) return `−${abs} pts`;
-  return `${abs} pts`;
-}
-
 export function mult(n: number): string {
   if (!Number.isFinite(n)) return "Not measured";
   return `${n.toFixed(1)}×`;
-}
-
-export function signedMult(n: number): string {
-  if (!Number.isFinite(n)) return "—";
-  const abs = Math.abs(n).toFixed(1);
-  if (n > 0) return `+${abs}×`;
-  if (n < 0) return `−${abs}×`;
-  return `${abs}×`;
 }
 
 export function trimNumber(n: number): string {
@@ -284,24 +248,6 @@ export function gradeFor(roiA: number): GradeBand {
     if (roiA >= band.min) return band;
   }
   return GRADES[GRADES.length - 1];
-}
-
-export function meaningTitle(grade: string): string {
-  switch (grade) {
-    case "A+":
-    case "A":
-      return "Your email investment is efficient.";
-    case "B":
-      return "Your email investment is on target.";
-    case "C":
-      return "Your email investment is below target.";
-    case "D":
-      return "Email return is well below target.";
-    case "F":
-      return "Email is costing more than it returns.";
-    default:
-      return "Not graded";
-  }
 }
 
 function moneyError(raw: string, fallback: number): { value: number } | { error: string } {
@@ -418,28 +364,103 @@ export function compute(inputs: CalculatorInputs): Computed {
   };
 }
 
-function rubricStatus(value: number, greenBelow: number, redAbove: number): RubricStatus {
+function rubricStatus(value: number, greenBelow: number, redAbove: number): CheckStatus {
   if (value > redAbove) return "Red";
   if (value >= greenBelow) return "Review";
   return "Green";
 }
 
-function spendDiff(current: number, next: number): string {
-  const delta = next - current;
-  if (!(current > 0)) return usd(delta);
-  return `${usd(delta)} (${pct(delta / current)})`;
+const WITHIN_BENCHMARK = "Within the benchmark.";
+
+function buildChecks(c: Computed): Check[] {
+  const T = RUBRIC_THRESHOLDS;
+  const budget = rubricStatus(c.shareA, T.budgetGreenBelow, T.budgetRedAbove);
+  const arr = rubricStatus(c.arrShareA, T.arrGreenBelow, T.arrRedAbove);
+  const contact = rubricStatus(c.perContactA, T.contactGreenBelow, T.contactRedAbove);
+
+  const checks: Check[] = [
+    {
+      id: "budget",
+      label: "Share of marketing budget",
+      value: pct(c.shareA),
+      status: budget,
+      band: "Green under 15% · Red over 25%",
+      detail:
+        budget === "Green"
+          ? WITHIN_BENCHMARK
+          : "Check it against measured pipeline, expansion and saved churn before calling it overspend.",
+    },
+    {
+      id: "arr",
+      label: "Share of ARR",
+      value: pct(c.arrShareA),
+      status: arr,
+      band: "Green under 1.5% · Red over 3%",
+      detail:
+        arr === "Green"
+          ? WITHIN_BENCHMARK
+          : "High for a company this size. Weigh it against the return in your grade.",
+    },
+    {
+      id: "contact",
+      label: "Tool cost per contact / yr",
+      value: usd2(c.perContactA),
+      status: contact,
+      band: "Green under $0.25 · Red over $0.75",
+      detail:
+        contact === "Green"
+          ? WITHIN_BENCHMARK
+          : "Lean tools price at roughly $0.05 to $0.15 per contact per year at this size. Check which paid features are actually in use.",
+    },
+  ];
+
+  const teamShare = c.A > 0 ? c.labor / c.A : Number.NaN;
+  if (teamShare > FLAG_THRESHOLDS.laborShareOfTco) {
+    checks.push({
+      id: "team",
+      label: "Team time share of email cost",
+      value: pct(teamShare),
+      status: "Red",
+      band: "Flag over 70%",
+      detail: "Headcount is the main cost lever here.",
+    });
+  }
+  if (c.perEmailA > FLAG_THRESHOLDS.loadedCostPerEmail) {
+    checks.push({
+      id: "perEmail",
+      label: "Loaded cost per email shipped",
+      value: usd(c.perEmailA),
+      status: "Red",
+      band: "Flag over $1,500",
+      detail: "Compare what the team's time costs with how many emails and nurtures ship.",
+    });
+  }
+  return checks;
 }
 
-function barNote(a: number, b: number): string {
-  const delta = a - b;
-  if (delta > 0) return `B frees ${usd(delta)} a year.`;
-  if (delta < 0) return `B costs ${usd(Math.abs(delta))} more a year.`;
-  return "B does not change the yearly spend.";
-}
-
-function barWidth(value: number, max: number): number {
-  if (!(max > 0) || !(value > 0)) return 0;
-  return (value / max) * 100;
+function buildLean(c: Computed): Report["lean"] {
+  const inputs = c.inputs;
+  const frees = c.freed > 0;
+  const toolingSaves = c.A - c.B;
+  return {
+    title: frees
+      ? `A lean setup would free about ${usd(c.freed)} a year.`
+      : `For your numbers, a lean setup costs about the same or more: ${usd(c.C)} vs ${usd(c.A)} a year.`,
+    subtitle: frees
+      ? `${usd(c.year1Net)} in Year 1, after a one-time ${usd(inputs.migrate)} migration.`
+      : "The case for a change here is senior output and experience. Savings come where team time on email is heavy.",
+    rows: [
+      { label: "Fully loaded spend / yr", current: usd(c.A), lean: usd(c.C) },
+      { label: "Share of marketing budget", current: pct(c.shareA), lean: pct(c.shareC) },
+      { label: "Return per $1", current: mult(c.roiA), lean: mult(c.roiC) },
+      { label: "Cost per email shipped", current: usd(c.perEmailA), lean: usd(c.perEmailC) },
+    ],
+    toolingNote:
+      toolingSaves > 0
+        ? `Switching to a leaner tool alone, with no other change, would free about ${usd(toolingSaves)} a year.`
+        : null,
+    footnote: `The lean setup pairs a leaner email tool with a fractional lifecycle partner at ${usd(inputs.frac)} a month, in place of internal email labor and any current outside help. Return uses the same revenue in both columns, so it assumes output stays the same.`,
+  };
 }
 
 export function buildReport(inputs: CalculatorInputs): Report {
@@ -470,77 +491,12 @@ export function buildReport(inputs: CalculatorInputs): Report {
         },
       ];
 
-  const source = inputs.useOwnRev ? "your entered" : `the ${BENCH_REV_PCT}% benchmark`;
-  const basis = `Based on ${source} email-influenced revenue of ${usd(c.rev)} a year.`;
+  const basis = inputs.useOwnRev
+    ? `Revenue uses your entered ${trimNumber(c.revPct)}% of ARR.`
+    : `Revenue uses the ${BENCH_REV_PCT}% of ARR benchmark. Your own attribution or a holdout test would confirm it.`;
 
   const outsideBench = inputs.arr < ARR_BENCHMARK_MIN || inputs.arr > ARR_BENCHMARK_MAX;
-
-  const flags: Flag[] = [];
-  if (c.shareA > FLAG_THRESHOLDS.budgetShare) {
-    flags.push({
-      code: 1,
-      tone: "warning",
-      title: "Email is over a quarter of the marketing budget.",
-      detail:
-        "Check it against measured pipeline, expansion and saved churn before calling it overspend.",
-    });
-  }
-  if (inputs.esp / Math.max(inputs.contacts, 1) > FLAG_THRESHOLDS.platformCostPerContact) {
-    flags.push({
-      code: 2,
-      tone: "warning",
-      title: "Platform cost is above $0.75 per marketing contact per year.",
-      detail:
-        "Lean tools price at roughly $0.05 to $0.15 per contact per year at this size. Check which paid features are actually in use.",
-    });
-  }
-  if (c.A > 0 && c.labor / c.A > FLAG_THRESHOLDS.laborShareOfTco) {
-    flags.push({
-      code: 3,
-      tone: "warning",
-      title: "Team time is over 70% of what email costs.",
-      detail: "Headcount is the main cost lever here.",
-    });
-  }
-  if (c.perEmailA > FLAG_THRESHOLDS.loadedCostPerEmail) {
-    flags.push({
-      code: 4,
-      tone: "warning",
-      title: "Over $1,500 fully loaded per email shipped.",
-      detail: "Compare what the team's time costs with how many emails and nurtures ship.",
-    });
-  }
-  if (c.rev === 0) {
-    flags.push({
-      code: 5,
-      tone: "warning",
-      title: "Email-influenced revenue is set to zero.",
-      detail: "Without a return figure there is no return verdict.",
-    });
-  }
-  if (!flags.some((flag) => flag.code >= 1 && flag.code <= 5)) {
-    flags.push({
-      code: 7,
-      tone: "ok",
-      title: "No warning signs on these inputs.",
-      detail: "Spend looks proportionate for these numbers.",
-    });
-  }
-  if (!inputs.useOwnRev) {
-    flags.push({
-      code: 6,
-      tone: "info",
-      title: "Return uses the 2.6% benchmark estimate.",
-      detail:
-        "This is an attributed share of revenue. Your own attribution or a holdout test would confirm it.",
-    });
-  }
-  flags.sort((a, b) => a.code - b.code);
-
-  const meaning = buildMeaning(c, grade.grade, underinvested);
-
-  const maxBar = Math.max(c.A, c.B, c.C, 0);
-  const dash = "—";
+  const share = (n: number) => (c.A > 0 ? n / c.A : 0);
 
   return {
     grade,
@@ -548,174 +504,78 @@ export function buildReport(inputs: CalculatorInputs): Report {
     basis,
     underinvestment: underinvested ? UNDERINVESTMENT_NOTE : null,
     arrNote: outsideBench ? ARR_BENCHMARK_NOTE : null,
-    metrics: {
-      spend: usd(c.A),
-      spendDetail: `${usd(c.tools)} tools · ${usd(c.labor)} internal team · ${usd(c.inputs.agency)} agency/fractional`,
-      budgetShare: pct(c.shareA),
-      arrShare: pct(c.arrShareA),
-      peopleShare: pct(c.peopleA),
-      perContact: usd2(c.perContactA),
-      perEmail: usd(c.perEmailA),
-      roi: mult(c.roiA),
-      revenue: usd(c.rev),
-      revenueDetail: `${usd(inputs.arr)} × ${trimNumber(c.revPct)}%`,
-      marketingBudget: usd(c.mkt),
-    },
-    comparison: {
-      spend: { current: usd(c.A), lean: usd(c.C), diff: spendDiff(c.A, c.C) },
-      budgetShare: { current: pct(c.shareA), lean: pct(c.shareC), diff: pts(c.shareC - c.shareA) },
-      arrShare: { current: pct(c.arrShareA), lean: pct(c.arrShareC), diff: pts(c.arrShareC - c.arrShareA) },
-      peopleShare: {
-        current: pct(c.peopleA),
-        lean: pct(c.peopleC),
-        diff: pts(c.peopleC - c.peopleA),
-      },
-      perContact: {
-        current: usd2(c.perContactA),
-        lean: usd2(c.perContactC),
-        diff: usd2(c.perContactC - c.perContactA),
-      },
-      perEmail: {
-        current: usd(c.perEmailA),
-        lean: usd(c.perEmailC),
-        diff: usd(c.perEmailC - c.perEmailA),
-      },
-      roi: {
-        current: mult(c.roiA),
-        lean: mult(c.roiC),
-        diff: signedMult(c.roiC - c.roiA),
-      },
-      freed: { current: dash, lean: usd(c.freed), diff: usd(c.freed) },
-      year1: { current: dash, lean: usd(c.year1Net), diff: usd(c.year1Net) },
-      year1Label: `Year 1 net after ${usd(inputs.migrate)} migration`,
-      footnote: `Difference is the new lean column minus the current column. The new lean state pairs a leaner email tool with a fractional lifecycle partner at ${usd(inputs.frac)} a month, which takes the place of internal email labor and any current agency or fractional spend. The return uses the same email-influenced revenue in both columns, so it assumes output stays the same.`,
-    },
-    bars: {
-      a: barWidth(c.A, maxBar),
-      b: barWidth(c.B, maxBar),
-      c: barWidth(c.C, maxBar),
-      aValue: usd(c.A),
-      bValue: usd(c.B),
-      cValue: usd(c.C),
-      note: barNote(c.A, c.B),
-    },
-    rubric: {
-      budget: rubricStatus(
-        c.shareA,
-        RUBRIC_THRESHOLDS.budgetGreenBelow,
-        RUBRIC_THRESHOLDS.budgetRedAbove,
-      ),
-      arr: rubricStatus(c.arrShareA, RUBRIC_THRESHOLDS.arrGreenBelow, RUBRIC_THRESHOLDS.arrRedAbove),
-      contact: rubricStatus(
-        c.perContactA,
-        RUBRIC_THRESHOLDS.contactGreenBelow,
-        RUBRIC_THRESHOLDS.contactRedAbove,
-      ),
-    },
-    flags,
-    meaning,
+    headline: { revenue: usd(c.rev), spend: usd(c.A), roi: mult(c.roiA) },
+    breakdown: [
+      { key: "tools", label: "Tools", value: usd(c.tools), share: share(c.tools) },
+      { key: "team", label: "Internal team", value: usd(c.labor), share: share(c.labor) },
+      { key: "outside", label: "Outside help", value: usd(inputs.agency), share: share(inputs.agency) },
+    ],
+    checks: buildChecks(c),
+    lean: buildLean(c),
+    nextSteps: buildNextSteps(c, grade.grade),
   };
 }
 
-function buildMeaning(c: Computed, grade: string, underinvested: boolean): Report["meaning"] {
-  const roiText = mult(c.roiA);
-  const roiCText = mult(c.roiC);
-  const notes: string[] = [];
-
-  if (grade !== "—") {
-    if (c.freed > 0) {
-      notes.push(
-        `The lean setup would free about ${usd(c.freed)} a year (${usd(c.year1Net)} in Year 1 after migration). That is budget you could put toward higher-return channels.`,
-      );
-    } else {
-      notes.push(
-        `For your numbers, the lean setup costs about the same or more (${usd(c.C)} vs ${usd(c.A)} a year). The case for a change here is senior output and experience, with cost savings where team time on email is heavy.`,
-      );
-      if (c.A - c.B > 0) {
-        notes.push(`Leaner tooling alone would free about ${usd(c.A - c.B)} a year.`);
-      }
-    }
-  }
-
+function buildNextSteps(c: Computed, grade: string): Report["nextSteps"] {
   if (grade === "A+" || grade === "A") {
     return {
-      title: meaningTitle(grade),
-      paragraphs: [
-        `Email returns ${roiText} for every $1 you spend on it, fully loaded. That's above the 2× to 3× target for small B2B SaaS.`,
-        ...(underinvested ? [UNDERINVESTMENT_NOTE] : []),
-      ],
+      intro: null,
       steps: [
         "Keep the setup that got you here, and write down who owns email and what it ships each month.",
         "Check whether output is keeping up. If fewer emails ship than your team could support, there may be more lifecycle revenue available.",
         "Put any spare budget into the lifecycle moments closest to revenue: onboarding, activation, upgrades and retention.",
       ],
-      notes,
     };
   }
 
   if (grade === "B") {
     return {
-      title: meaningTitle(grade),
-      paragraphs: [
-        `Email returns ${roiText} for every $1 of fully loaded spend, inside the 2× to 3× target range.`,
-      ],
+      intro: null,
       steps: [
         "Watch platform costs at renewal, especially contact tiers and features you don't use.",
-        "Compare your own attributed revenue with the 2.6% benchmark if you track it.",
+        `Compare your own attributed revenue with the ${BENCH_REV_PCT}% benchmark if you track it.`,
         "Look at where email supports pipeline and retention, and report that alongside cost.",
       ],
-      notes,
     };
   }
 
   if (grade === "C") {
     return {
-      title: meaningTitle(grade),
-      paragraphs: [
-        `Email returns ${roiText} for every $1 of fully loaded spend, a little under the 2× to 3× target. In the lean setup, the return would be ${roiCText}.`,
-      ],
+      intro: null,
       steps: [
         "Review your platform tier and add-ons before the next renewal.",
         "Look at how much team time goes to email across roles, and what it ships.",
         "Talk through the numbers with someone who runs lifecycle programs.",
       ],
-      notes,
     };
   }
 
   if (grade === "D" || grade === "F") {
     return {
-      title: meaningTitle(grade),
-      paragraphs: [
-        `Email returns ${roiText} for every $1 of fully loaded spend. Below 1.5× usually points to an expensive platform tier, heavy team time on email, or both.`,
-      ],
+      intro:
+        "A return below 1.5× usually points to an expensive platform tier, heavy team time on email, or both.",
       steps: [
-        "Find the biggest cost line in the breakdown above: tools, team time or outside help.",
+        "Find the biggest line in where the money goes: tools, team time or outside help.",
         "Check which paid platform features are actually used each month.",
         "Before you backfill or hire for email, compare the fully loaded cost with a fractional option.",
       ],
-      notes,
     };
   }
 
-  const paragraphs: string[] = [];
   const steps: string[] = [];
   if (!(c.A > 0)) {
-    paragraphs.push("Enter your email costs to see a return.");
     steps.push("Enter the platform, other tools, team time, or outside help you pay for today.");
     steps.push("Calculate again once the fully loaded spend is above zero.");
   }
   if (c.rev === 0) {
-    paragraphs.push("Without a return figure there is no return verdict.");
-    steps.push("Use the 2.6% benchmark, or enter an email-influenced revenue percent above zero.");
+    steps.push(`Use the ${BENCH_REV_PCT}% benchmark, or enter an email-influenced revenue percent above zero.`);
     if (c.A > 0) steps.push("Calculate again.");
   }
-
-  return { title: "Not graded", paragraphs, steps, notes };
+  return { intro: null, steps };
 }
 
 export function exampleIntro(arr: number): string {
   const millions = arr / 1_000_000;
   const label = Number.isInteger(millions) ? `$${millions} million` : usd(arr);
-  return `The fields are filled with an example ${label} ARR company. Replace them with your own.`;
+  return `The fields are filled with an example ${label} ARR company. Replace them with your own. A blank field uses the example value.`;
 }

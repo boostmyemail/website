@@ -6,7 +6,6 @@ import {
   compute,
   DEFAULTS,
   gradeFor,
-  meaningTitle,
   type CalculatorInputs,
   type FieldKey,
 } from "./email-investment.ts";
@@ -70,15 +69,6 @@ describe("grade scale", () => {
     assert.equal(gradeFor(1).label, "Overspending");
     assert.equal(gradeFor(0.99).label, "Email costs more than it returns");
   });
-
-  it("uses the remapped meaning titles", () => {
-    assert.equal(meaningTitle("A+"), "Your email investment is efficient.");
-    assert.equal(meaningTitle("A"), "Your email investment is efficient.");
-    assert.equal(meaningTitle("B"), "Your email investment is on target.");
-    assert.equal(meaningTitle("C"), "Your email investment is below target.");
-    assert.equal(meaningTitle("D"), "Email return is well below target.");
-    assert.equal(meaningTitle("F"), "Email is costing more than it returns.");
-  });
 });
 
 describe("acceptance cases", () => {
@@ -96,55 +86,62 @@ describe("acceptance cases", () => {
 
     const report = buildReport(inputs());
     assert.equal(report.grade.grade, "F");
-    assert.equal(report.metrics.budgetShare, "29.9%");
-    assert.equal(report.metrics.arrShare, "3.0%");
-    assert.equal(report.metrics.peopleShare, "87.4%");
-    assert.equal(report.metrics.perContact, "$1.21");
-    assert.equal(report.metrics.perEmail, "$1,664");
-    assert.equal(report.metrics.roi, "0.9×");
-    assert.equal(report.metrics.spend, "$239,600");
-    assert.equal(report.comparison.spend.lean, "$117,000");
-    assert.equal(report.comparison.roi.lean, "1.8×");
-    assert.equal(report.comparison.freed.lean, "$122,600");
-    assert.equal(report.comparison.year1.lean, "$112,600");
-    assert.equal(report.comparison.budgetShare.diff, "−15.3 pts");
+    assert.deepEqual(report.headline, { revenue: "$208,000", spend: "$239,600", roi: "0.9×" });
     assert.deepEqual(
-      report.flags.map((flag) => flag.code),
-      [1, 2, 3, 4, 6],
+      report.breakdown.map((part) => [part.key, part.value]),
+      [
+        ["tools", "$30,300"],
+        ["team", "$209,300"],
+        ["outside", "$0"],
+      ],
     );
-    assert.equal(report.rubric.budget, "Red");
-    assert.equal(report.rubric.arr, "Review");
-    assert.equal(report.rubric.contact, "Red");
+    assert.deepEqual(
+      report.checks.map((check) => [check.id, check.value, check.status]),
+      [
+        ["budget", "29.9%", "Red"],
+        ["arr", "3.0%", "Review"],
+        ["contact", "$1.21", "Red"],
+        ["team", "87.4%", "Red"],
+        ["perEmail", "$1,664", "Red"],
+      ],
+    );
+    assert.match(report.basis, /2\.6% of ARR benchmark/);
     assert.equal(report.underinvestment, null);
-    assert.match(report.meaning.notes[0], /\$122,600/);
-    assert.match(report.meaning.notes[0], /\$112,600/);
-    assert.equal(report.bars.note, "B frees $21,300 a year.");
+    assert.match(report.lean.title, /\$122,600/);
+    assert.match(report.lean.subtitle ?? "", /\$112,600/);
+    assert.deepEqual(report.lean.rows[0], {
+      label: "Fully loaded spend / yr",
+      current: "$239,600",
+      lean: "$117,000",
+    });
+    assert.deepEqual(report.lean.rows[2], { label: "Return per $1", current: "0.9×", lean: "1.8×" });
+    assert.match(report.lean.toolingNote ?? "", /\$21,300/);
+    assert.match(report.nextSteps.intro ?? "", /below 1\.5×/);
   });
 
-  it("grades an entered 5% revenue share as C and hides the benchmark flag", () => {
+  it("grades an entered 5% revenue share as C and drops the benchmark caveat", () => {
     const report = buildReport(inputs({ useOwnRev: true, revPct: 5 }));
-    assert.equal(report.metrics.revenue, "$400,000");
-    assert.equal(report.metrics.roi, "1.7×");
+    assert.equal(report.headline.revenue, "$400,000");
+    assert.equal(report.headline.roi, "1.7×");
     assert.equal(report.grade.grade, "C");
     assert.equal(report.grade.label, "Below target");
-    assert.equal(report.meaning.title, "Your email investment is below target.");
-    assert.equal(
-      report.flags.some((flag) => flag.code === 6),
-      false,
-    );
-    assert.match(report.basis, /your entered/);
+    assert.match(report.basis, /your entered 5%/);
+    assert.doesNotMatch(report.basis, /benchmark/);
   });
 
   it("says the lean setup costs more when labor is already light", () => {
     const report = buildReport(inputs({ sal: 20_000, agency: 0, esp: 2_000 }));
     assert.equal(report.grade.grade, "A+");
-    assert.equal(report.metrics.spend, "$34,000");
-    assert.equal(report.comparison.spend.lean, "$116,000");
-    assert.match(report.meaning.notes[0], /costs about the same or more/);
-    assert.match(report.meaning.notes[0], /\$116,000/);
-    assert.match(report.meaning.notes[0], /\$34,000/);
-    assert.equal(report.meaning.notes.length, 1);
-    assert.equal(report.bars.note, "B does not change the yearly spend.");
+    assert.equal(report.headline.spend, "$34,000");
+    assert.equal(report.lean.rows[0].lean, "$116,000");
+    assert.match(report.lean.title, /costs about the same or more/);
+    assert.match(report.lean.title, /\$116,000/);
+    assert.match(report.lean.title, /\$34,000/);
+    assert.equal(report.lean.toolingNote, null);
+    assert.deepEqual(
+      report.checks.map((check) => check.id),
+      ["budget", "arr", "contact", "team"],
+    );
     assert.equal(report.underinvestment, null);
   });
 
@@ -152,7 +149,6 @@ describe("acceptance cases", () => {
     const report = buildReport(inputs({ sal: 20_000, agency: 0, esp: 2_000, emails: 3 }));
     assert.equal(report.grade.grade, "A+");
     assert.match(report.underinvestment ?? "", /fewer than 4 emails/);
-    assert.equal(report.meaning.paragraphs.length, 2);
   });
 
   it("does not add the underinvestment note at 4 emails a month", () => {
@@ -165,15 +161,8 @@ describe("acceptance cases", () => {
     const report = buildReport(inputs({ useOwnRev: true, revPct: 0 }));
     assert.equal(report.grade.grade, "—");
     assert.equal(report.grade.label, "Not graded");
-    assert.equal(
-      report.flags.some((flag) => flag.code === 5),
-      true,
-    );
-    assert.equal(
-      report.flags.some((flag) => flag.code === 6),
-      false,
-    );
     assert.match(report.summary[0].text, /no return verdict/);
+    assert.match(report.nextSteps.steps[0], /revenue percent above zero/);
   });
 
   it("validates required and out-of-range fields and defaults the rest", () => {
@@ -217,7 +206,7 @@ describe("acceptance cases", () => {
       assert.equal(blanks.values.esp, 24_300);
       const report = buildReport(blanks.values);
       assert.equal(report.grade.grade, "F");
-      assert.equal(report.metrics.spend, "$239,600");
+      assert.equal(report.headline.spend, "$239,600");
     }
 
     const junkRevIgnored = collectInputs(raw({ revPct: "nope" }), false);
