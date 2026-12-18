@@ -61,7 +61,15 @@ const description =
               </div>
 
               <div class="field">
-                <label for="revPct">Email-influenced revenue (% of ARR)</label>
+                <div class="label-row">
+                  <label for="revPct">Email-attributed revenue (% of ARR)</label>
+                  <span class="tip">
+                    <button type="button" class="tip-btn" aria-label="What this means" aria-describedby="revPct-tip">i</button>
+                    <span class="tip-text" role="tooltip" id="revPct-tip">
+                      The share of your revenue you'd lose if you stopped sending email.
+                    </span>
+                  </span>
+                </div>
                 <input
                   id="revPct"
                   name="revPct"
@@ -71,7 +79,7 @@ const description =
                   placeholder={`Benchmark: ${BENCH_REV_PCT}`}
                   value={formatInputNumber(BENCH_REV_PCT)}
                   disabled
-                  aria-describedby="revPct-state revPct-error"
+                  aria-describedby="revPct-tip revPct-state revPct-error"
                 />
                 <p class="sr-only" id="revPct-state">Uses the {BENCH_REV_PCT}% benchmark until you tick the box.</p>
                 <p class="field-error" id="revPct-error" hidden></p>
@@ -80,7 +88,7 @@ const description =
               <div class="rev-own">
                 <label class="check">
                   <input id="useOwnRev" type="checkbox" aria-controls="revPct" />
-                  <span>I know our email-influenced revenue %</span>
+                  <span>I know our email-attributed revenue %</span>
                 </label>
                 <details class="why">
                   <summary>Why {BENCH_REV_PCT}%?</summary>
@@ -211,7 +219,7 @@ const description =
             </div>
             <dl class="equation">
               <div>
-                <dt>Email-influenced revenue / yr</dt>
+                <dt>Email-attributed revenue / yr</dt>
                 <dd id="h-rev">—</dd>
               </div>
               <span class="op" aria-hidden="true">÷</span>
@@ -287,7 +295,7 @@ const description =
           <details class="method">
             <summary>How this is calculated</summary>
             <p>
-              Fully loaded email spend = email platform + other email tools + internal salaries on email × (1 + benefits load) + agency or fractional spend. Email-influenced revenue = ARR × {BENCH_REV_PCT}% unless you enter your own figure. {BENCH_REV_PCT}% is the midpoint of HockeyStack (2.24% of B2B SaaS revenue attributed to email, 153 companies) and Dreamdata (3% of leads with email as last touch). It is a conservative estimate of revenue credited directly to email. Applying it to total ARR assumes email's share of new customers carries through their lifetime. Return figures that leave out salaries, like the often-quoted $36 to $42 per $1, are not comparable. The grade bands and warning thresholds are Boost My Email's proposed benchmarks, based on published SaaS spend and attribution research.
+              Fully loaded email spend = email platform + other email tools + internal salaries on email × (1 + benefits load) + agency or fractional spend. Email-attributed revenue = ARR × {BENCH_REV_PCT}% unless you enter your own figure. {BENCH_REV_PCT}% is the midpoint of HockeyStack (2.24% of B2B SaaS revenue attributed to email, 153 companies) and Dreamdata (3% of leads with email as last touch). It is a conservative estimate of revenue credited directly to email. Applying it to total ARR assumes email's share of new customers carries through their lifetime. Return figures that leave out salaries, like the often-quoted $36 to $42 per $1, are not comparable. The grade bands and warning thresholds are Boost My Email's proposed benchmarks, based on published SaaS spend and attribution research.
             </p>
           </details>
         </div>

@@ -490,7 +490,7 @@ function buildNextSteps(c: Computed, grade: string): Report["nextSteps"] {
     steps.push("Calculate again once the fully loaded spend is above zero.");
   }
   if (c.rev === 0) {
-    steps.push(`Use the ${BENCH_REV_PCT}% benchmark, or enter an email-influenced revenue percent above zero.`);
+    steps.push(`Use the ${BENCH_REV_PCT}% benchmark, or enter an email-attributed revenue percent above zero.`);
     if (c.A > 0) steps.push("Calculate again.");
   }
   return { intro: null, steps };
