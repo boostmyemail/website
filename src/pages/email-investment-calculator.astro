@@ -60,34 +60,34 @@ const description =
                 <p class="field-error" id="mktPct-error" hidden></p>
               </div>
 
-              <div class="rev-block span-2">
-                <div class="rev-row">
-                  <label class="check">
-                    <input id="useOwnRev" type="checkbox" aria-describedby="bench-readout" />
-                    <span>I know our email-influenced revenue %</span>
-                  </label>
-                  <p class="locked" id="bench-readout">Using the {BENCH_REV_PCT}% of ARR benchmark</p>
-                  <details class="why">
-                    <summary>Why {BENCH_REV_PCT}%?</summary>
-                    <p class="note">
-                      Most teams don't know this number. {BENCH_REV_PCT}% is a conservative benchmark: the midpoint of HockeyStack's 2.24% of B2B SaaS revenue attributed to email and Dreamdata's 3% of leads with email as the last touch. It counts revenue credited directly to email.
-                    </p>
-                  </details>
-                </div>
-                <div class="field" id="rev-field" hidden>
-                  <label for="revPct">Email-influenced revenue (% of ARR)</label>
-                  <input
-                    id="revPct"
-                    name="revPct"
-                    type="text"
-                    inputmode="decimal"
-                    spellcheck="false"
-                    placeholder={`Benchmark: ${BENCH_REV_PCT}`}
-                    value={formatInputNumber(DEFAULTS.revPct)}
-                    aria-describedby="revPct-error"
-                  />
-                  <p class="field-error" id="revPct-error" hidden></p>
-                </div>
+              <div class="field">
+                <label for="revPct">Email-influenced revenue (% of ARR)</label>
+                <input
+                  id="revPct"
+                  name="revPct"
+                  type="text"
+                  inputmode="decimal"
+                  spellcheck="false"
+                  placeholder={`Benchmark: ${BENCH_REV_PCT}`}
+                  value={formatInputNumber(BENCH_REV_PCT)}
+                  disabled
+                  aria-describedby="revPct-state revPct-error"
+                />
+                <p class="sr-only" id="revPct-state">Uses the {BENCH_REV_PCT}% benchmark until you tick the box.</p>
+                <p class="field-error" id="revPct-error" hidden></p>
+              </div>
+
+              <div class="rev-own">
+                <label class="check">
+                  <input id="useOwnRev" type="checkbox" aria-controls="revPct" />
+                  <span>I know our email-influenced revenue %</span>
+                </label>
+                <details class="why">
+                  <summary>Why {BENCH_REV_PCT}%?</summary>
+                  <p class="note">
+                    Most teams don't know this number. {BENCH_REV_PCT}% is a conservative benchmark: the midpoint of HockeyStack's 2.24% of B2B SaaS revenue attributed to email and Dreamdata's 3% of leads with email as the last touch. It counts revenue credited directly to email.
+                  </p>
+                </details>
               </div>
             </div>
           </fieldset>
@@ -312,6 +312,7 @@ const description =
 
 <script>
   import {
+    BENCH_REV_PCT,
     buildReport,
     collectInputs,
     FIELD_KEYS,
@@ -322,8 +323,7 @@ const description =
 
   const form = document.getElementById("calc-form") as HTMLFormElement;
   const useOwnRevInput = document.getElementById("useOwnRev") as HTMLInputElement;
-  const revField = document.getElementById("rev-field") as HTMLElement;
-  const bench = document.getElementById("bench-readout") as HTMLElement;
+  const revInput = document.getElementById("revPct") as HTMLInputElement;
   let submittedSnapshot: string | null = null;
 
   function snapshot(): string {
@@ -337,10 +337,19 @@ const description =
     hint.hidden = submittedSnapshot == null || snapshot() === submittedSnapshot;
   }
 
+  /** The revenue box is locked to the benchmark until the box is ticked. */
   function syncRev() {
     const on = useOwnRevInput.checked;
-    revField.hidden = !on;
-    bench.hidden = on;
+    revInput.disabled = !on;
+    if (!on) {
+      revInput.value = String(BENCH_REV_PCT);
+      revInput.removeAttribute("aria-invalid");
+      const err = document.getElementById("revPct-error");
+      if (err) {
+        err.hidden = true;
+        err.textContent = "";
+      }
+    }
   }
 
   function showErrors(errors: Partial<Record<FieldKey, string>>) {
@@ -488,7 +497,7 @@ const description =
     const turningOn = useOwnRevInput.checked;
     syncRev();
     updateStale();
-    if (turningOn) (document.getElementById("revPct") as HTMLInputElement).focus();
+    if (turningOn) revInput.select();
   });
 
   form.addEventListener("submit", (event) => {
@@ -597,7 +606,6 @@ const description =
     margin: 8px 0 0; padding: 8px 10px; background: rgba(161,1,0,0.12);
     border-left: 2px solid #A10100; border-radius: 0 6px 6px 0; color: #fff; font-size: 13px; line-height: 1.45;
   }
-  .eic .rev-block { padding-top: 4px; }
   .eic .check {
     display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45;
     cursor: pointer; padding: 8px 0; font-weight: 500;
@@ -611,16 +619,12 @@ const description =
     content: ""; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff;
     transform: rotate(-45deg) translate(0, -1px);
   }
-  .eic .locked {
-    display: inline-flex; margin: 0 0 8px; padding: 6px 10px; border-radius: 999px;
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);
-    color: rgba(255,255,255,0.78); font-size: 13px;
+  .eic input[type="text"]:disabled {
+    background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); color: rgba(255,255,255,0.45);
+    cursor: not-allowed;
   }
-
-  .eic .rev-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
-  .eic .rev-row .locked { margin: 0; }
-  .eic .rev-block #rev-field { margin-top: 8px; max-width: calc(50% - 12px); }
-  .eic .why { flex-basis: 100%; }
+  .eic .rev-own { padding-top: 26px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .eic .rev-own .check { padding: 12px 0 4px; }
   .eic .why > summary {
     cursor: pointer; display: inline-block; font-size: 13px; color: rgba(255,255,255,0.72);
     text-decoration: underline; text-underline-offset: 3px; padding: 4px 0;
@@ -795,7 +799,7 @@ const description =
     .eic .tool { padding-bottom: 56px; }
     .eic .fields { grid-template-columns: 1fr; }
     .eic .span-2 { grid-column: auto; }
-    .eic .rev-block #rev-field { max-width: none; }
+    .eic .rev-own { padding-top: 0; margin-top: -8px; }
     .eic .calc-panel { padding: 20px 18px 22px; }
     .eic .tip-text { left: auto; right: -8px; transform: none; max-width: 240px; }
     .eic .tip-text::after { left: auto; right: 12px; transform: none; }
