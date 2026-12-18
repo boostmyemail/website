@@ -1,16 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import {
-  BENCH_REV_PCT,
-  DEFAULTS,
-  exampleIntro,
-  formatInputNumber,
-  usd,
-} from "../lib/email-investment";
-
-const intro = exampleIntro(DEFAULTS.arr);
-const exampleBudget = usd((DEFAULTS.arr * DEFAULTS.mktPct) / 100);
-const exampleLabor = usd(DEFAULTS.sal * (1 + DEFAULTS.burden / 100));
+import { BENCH_REV_PCT, DEFAULTS, formatInputNumber } from "../lib/email-investment";
 
 const title = "Email Marketing Investment Calculator | Boost My Email";
 const description =
@@ -33,15 +23,12 @@ const description =
 
     <section class="tool">
       <div class="container">
-        <h2 id="numbers-heading" class="section-title">Your numbers</h2>
-        <p class="form-intro">{intro} ARR is required.</p>
-
         <noscript>
           <p class="form-intro">This calculator runs in your browser. Enable JavaScript to calculate a grade.</p>
         </noscript>
 
-        <form id="calc-form" autocomplete="off" novalidate aria-labelledby="numbers-heading">
-          <fieldset class="calc-card">
+        <form id="calc-form" class="calc-panel" autocomplete="off" novalidate aria-label="Email investment calculator">
+          <fieldset class="calc-group">
             <legend>Your company</legend>
             <div class="fields">
               <div class="field">
@@ -68,43 +55,9 @@ const description =
                   inputmode="decimal"
                   spellcheck="false"
                   value={formatInputNumber(DEFAULTS.mktPct)}
-                  aria-describedby="mktPct-help mkt-readout mktPct-error"
+                  aria-describedby="mktPct-error"
                 />
-                <p class="help" id="mktPct-help">People, programs and tools.</p>
-                <p class="readout" id="mkt-readout">
-                  = <strong id="mkt-readout-value">{exampleBudget} / yr</strong>
-                </p>
                 <p class="field-error" id="mktPct-error" hidden></p>
-              </div>
-
-              <div class="field">
-                <label for="contacts">Marketing contacts</label>
-                <input
-                  id="contacts"
-                  name="contacts"
-                  type="text"
-                  inputmode="numeric"
-                  spellcheck="false"
-                  value={formatInputNumber(DEFAULTS.contacts)}
-                  aria-describedby="contacts-help contacts-error"
-                />
-                <p class="help" id="contacts-help">Contacts you're billed for in your email platform.</p>
-                <p class="field-error" id="contacts-error" hidden></p>
-              </div>
-
-              <div class="field">
-                <label for="emails">Emails shipped per month</label>
-                <input
-                  id="emails"
-                  name="emails"
-                  type="text"
-                  inputmode="numeric"
-                  spellcheck="false"
-                  value={formatInputNumber(DEFAULTS.emails)}
-                  aria-describedby="emails-help emails-error"
-                />
-                <p class="help" id="emails-help">Broadcasts and nurtures in a typical month.</p>
-                <p class="field-error" id="emails-error" hidden></p>
               </div>
 
               <div class="rev-block span-2">
@@ -114,6 +67,12 @@ const description =
                     <span>I know our email-influenced revenue %</span>
                   </label>
                   <p class="locked" id="bench-readout">Using the {BENCH_REV_PCT}% of ARR benchmark</p>
+                  <details class="why">
+                    <summary>Why {BENCH_REV_PCT}%?</summary>
+                    <p class="note">
+                      Most teams don't know this number. {BENCH_REV_PCT}% is a conservative benchmark: the midpoint of HockeyStack's 2.24% of B2B SaaS revenue attributed to email and Dreamdata's 3% of leads with email as the last touch. It counts revenue credited directly to email.
+                    </p>
+                  </details>
                 </div>
                 <div class="field" id="rev-field" hidden>
                   <label for="revPct">Email-influenced revenue (% of ARR)</label>
@@ -129,21 +88,23 @@ const description =
                   />
                   <p class="field-error" id="revPct-error" hidden></p>
                 </div>
-                <details class="why">
-                  <summary>Why {BENCH_REV_PCT}%?</summary>
-                  <p class="note">
-                    Most teams don't know this number. {BENCH_REV_PCT}% is a conservative benchmark: the midpoint of HockeyStack's 2.24% of B2B SaaS revenue attributed to email and Dreamdata's 3% of leads with email as the last touch. It counts revenue credited directly to email.
-                  </p>
-                </details>
               </div>
             </div>
           </fieldset>
 
-          <fieldset class="calc-card">
+          <fieldset class="calc-group">
             <legend>What email costs you</legend>
             <div class="fields">
               <div class="field">
-                <label for="esp">Email platform (ESP/MAP) / yr</label>
+                <div class="label-row">
+                  <label for="esp">Email platform (HubSpot) / yr</label>
+                  <span class="tip">
+                    <button type="button" class="tip-btn" aria-label="What to include" aria-describedby="esp-tip">i</button>
+                    <span class="tip-text" role="tooltip" id="esp-tip">
+                      Include only Marketing Hub, your marketing costs. Leave out Sales Hub and other sales CRM costs.
+                    </span>
+                  </span>
+                </div>
                 <input
                   id="esp"
                   name="esp"
@@ -151,9 +112,8 @@ const description =
                   inputmode="decimal"
                   spellcheck="false"
                   value={formatInputNumber(DEFAULTS.esp)}
-                  aria-describedby="esp-help esp-error"
+                  aria-describedby="esp-tip esp-error"
                 />
-                <p class="help" id="esp-help">HubSpot, Customer.io, Marketo or similar.</p>
                 <p class="field-error" id="esp-error" hidden></p>
               </div>
 
@@ -166,14 +126,21 @@ const description =
                   inputmode="decimal"
                   spellcheck="false"
                   value={formatInputNumber(DEFAULTS.addons)}
-                  aria-describedby="addons-help addons-error"
+                  aria-describedby="addons-error"
                 />
-                <p class="help" id="addons-help">Deliverability, design, data sync.</p>
                 <p class="field-error" id="addons-error" hidden></p>
               </div>
 
               <div class="field">
-                <label for="sal">Internal salaries spent on email / yr</label>
+                <div class="label-row">
+                  <label for="sal">Internal salaries spent on email / yr</label>
+                  <span class="tip">
+                    <button type="button" class="tip-btn" aria-label="How to work this out" aria-describedby="sal-tip">i</button>
+                    <span class="tip-text" role="tooltip" id="sal-tip">
+                      Each salary × its share of time on email, added up. E.g. $132k full time + $116k at 25% = $161,000.
+                    </span>
+                  </span>
+                </div>
                 <input
                   id="sal"
                   name="sal"
@@ -181,11 +148,8 @@ const description =
                   inputmode="decimal"
                   spellcheck="false"
                   value={formatInputNumber(DEFAULTS.sal)}
-                  aria-describedby="sal-help sal-error"
+                  aria-describedby="sal-tip sal-error"
                 />
-                <p class="help" id="sal-help">
-                  Each salary × its share of time on email. E.g. $132k full time + $116k at 25% = $161,000.
-                </p>
                 <p class="field-error" id="sal-error" hidden></p>
               </div>
 
@@ -198,11 +162,8 @@ const description =
                   inputmode="decimal"
                   spellcheck="false"
                   value={formatInputNumber(DEFAULTS.burden)}
-                  aria-describedby="labor-readout burden-error"
+                  aria-describedby="burden-error"
                 />
-                <p class="readout" id="labor-readout">
-                  Loaded team cost: <strong id="labor-readout-value">{exampleLabor} / yr</strong>
-                </p>
                 <p class="field-error" id="burden-error" hidden></p>
               </div>
 
@@ -221,58 +182,6 @@ const description =
               </div>
             </div>
           </fieldset>
-
-          <details class="calc-card" id="assumptions">
-            <summary>Lean setup assumptions</summary>
-            <div class="details-body">
-              <p class="note">Used only for the lean comparison. Your grade doesn't use them.</p>
-              <div class="fields fields-3">
-                <div class="field">
-                  <label for="lean">Leaner email tool / yr</label>
-                  <input
-                    id="lean"
-                    name="lean"
-                    type="text"
-                    inputmode="decimal"
-                    spellcheck="false"
-                    value={formatInputNumber(DEFAULTS.lean)}
-                    aria-describedby="lean-error"
-                  />
-                  <p class="field-error" id="lean-error" hidden></p>
-                </div>
-
-                <div class="field">
-                  <label for="frac">Fractional retainer / month</label>
-                  <input
-                    id="frac"
-                    name="frac"
-                    type="text"
-                    inputmode="decimal"
-                    spellcheck="false"
-                    value={formatInputNumber(DEFAULTS.frac)}
-                    aria-describedby="frac-help frac-error"
-                  />
-                  <p class="help" id="frac-help">Boost My Email's rate for new clients.</p>
-                  <p class="field-error" id="frac-error" hidden></p>
-                </div>
-
-                <div class="field">
-                  <label for="migrate">One-time migration</label>
-                  <input
-                    id="migrate"
-                    name="migrate"
-                    type="text"
-                    inputmode="decimal"
-                    spellcheck="false"
-                    value={formatInputNumber(DEFAULTS.migrate)}
-                    aria-describedby="migrate-help migrate-error"
-                  />
-                  <p class="help" id="migrate-help">Counted against Year 1 only.</p>
-                  <p class="field-error" id="migrate-error" hidden></p>
-                </div>
-              </div>
-            </div>
-          </details>
 
           <div class="submit-row">
             <button type="submit" class="btn-primary" id="calc-submit">Calculate my grade</button>
@@ -405,10 +314,7 @@ const description =
   import {
     buildReport,
     collectInputs,
-    DEFAULTS,
     FIELD_KEYS,
-    parseLoose,
-    usd,
     type FieldKey,
     type Report,
     type TextPart,
@@ -418,26 +324,7 @@ const description =
   const useOwnRevInput = document.getElementById("useOwnRev") as HTMLInputElement;
   const revField = document.getElementById("rev-field") as HTMLElement;
   const bench = document.getElementById("bench-readout") as HTMLElement;
-  const assumptionIds: FieldKey[] = ["lean", "frac", "migrate"];
   let submittedSnapshot: string | null = null;
-
-  function previewNumber(id: string, fallback: number | null): number | null {
-    const el = document.getElementById(id) as HTMLInputElement | null;
-    if (!el) return fallback;
-    const parsed = parseLoose(el.value);
-    if (parsed.kind === "blank") return fallback;
-    if (parsed.kind === "invalid") return null;
-    return parsed.value;
-  }
-
-  function updateReadouts() {
-    const arr = previewNumber("arr", null);
-    const mktPct = previewNumber("mktPct", DEFAULTS.mktPct);
-    text("mkt-readout-value", arr == null || mktPct == null ? "—" : `${usd((arr * mktPct) / 100)} / yr`);
-    const sal = previewNumber("sal", DEFAULTS.sal);
-    const burden = previewNumber("burden", DEFAULTS.burden);
-    text("labor-readout-value", sal == null || burden == null ? "—" : `${usd(sal * (1 + burden / 100))} / yr`);
-  }
 
   function snapshot(): string {
     const values = FIELD_KEYS.map((id) => (document.getElementById(id) as HTMLInputElement).value);
@@ -457,9 +344,6 @@ const description =
   }
 
   function showErrors(errors: Partial<Record<FieldKey, string>>) {
-    if (assumptionIds.some((id) => errors[id])) {
-      document.getElementById("assumptions")?.setAttribute("open", "");
-    }
     let first: HTMLInputElement | null = null;
     for (const id of FIELD_KEYS) {
       const input = document.getElementById(id) as HTMLInputElement;
@@ -597,7 +481,6 @@ const description =
       }
       target.removeAttribute("aria-invalid");
     }
-    updateReadouts();
     updateStale();
   });
 
@@ -634,7 +517,6 @@ const description =
   });
 
   syncRev();
-  updateReadouts();
 </script>
 
 <style is:global>
@@ -653,44 +535,53 @@ const description =
   }
   .eic h1 {
     font-size: clamp(34px, 5vw, 56px); letter-spacing: -0.02em; line-height: 1.12;
-    margin: 0 0 16px; text-wrap: balance; max-width: 16em;
+    margin: 0 0 16px; text-wrap: balance; max-width: 20em;
   }
   .eic .subhead {
     font-size: 18px; line-height: 1.6; color: rgba(255,255,255,0.68);
     margin: 0; max-width: 40em; text-wrap: pretty;
   }
   .eic .hero { padding: 72px 0 12px; }
-  .eic .hero-copy { max-width: 720px; }
-  .eic .tool { padding: 28px 0 80px; }
-  .eic .section-title { font-size: clamp(24px, 3vw, 32px); margin: 0 0 8px; letter-spacing: -0.015em; }
+  .eic .hero-copy { max-width: 1000px; }
+  .eic .tool { padding: 36px 0 80px; }
   .eic .form-intro { margin: 0 0 20px; font-size: 15px; line-height: 1.55; color: rgba(255,255,255,0.68); max-width: 46em; }
 
-  .eic .calc-card {
-    background: #1B1A23; border: 1px solid rgba(255,255,255,0.10); border-radius: 12px;
-    padding: 22px 24px 24px; margin: 0 0 16px; min-inline-size: 0;
+  .eic .calc-panel {
+    background: #262531; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+    padding: 28px 32px 30px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
   }
-  .eic legend, .eic details.calc-card > summary {
-    font-family: var(--font-heading); font-size: 22px; font-weight: 500; color: #fff; padding: 0;
+  .eic .calc-group { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+  .eic .calc-group + .calc-group { margin-top: 26px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.10); }
+  .eic legend {
+    font-family: var(--font-heading); font-size: 20px; font-weight: 500; color: #fff; padding: 0; margin-bottom: 16px;
   }
-  .eic legend { margin-bottom: 18px; }
-  .eic details.calc-card > summary {
-    cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
-    gap: 16px; min-height: 44px;
+  .eic .label-row { display: flex; align-items: center; gap: 8px; height: 20px; margin-bottom: 6px; }
+  .eic .label-row > label { margin-bottom: 0 !important; }
+  .eic .tip { position: relative; display: inline-flex; }
+  .eic .tip-btn {
+    width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4); background: transparent;
+    color: rgba(255,255,255,0.8); font: italic 600 11px/1 Georgia, serif; display: grid; place-items: center;
+    cursor: help; padding: 0;
   }
-  .eic details.calc-card > summary::-webkit-details-marker { display: none; }
-  .eic details.calc-card > summary::marker { content: ""; }
-  .eic details.calc-card > summary::after {
-    content: ""; width: 8px; height: 8px; border-right: 1.5px solid rgba(255,255,255,0.65);
-    border-bottom: 1.5px solid rgba(255,255,255,0.65); transform: rotate(45deg); flex: 0 0 auto;
+  .eic .tip-btn:hover, .eic .tip-btn:focus-visible { border-color: #fff; color: #fff; outline: none; }
+  .eic .tip-text {
+    position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); z-index: 5;
+    width: max-content; max-width: 260px; padding: 10px 12px; border-radius: 8px; background: #fff; color: #15141C;
+    font-size: 13px; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    opacity: 0; visibility: hidden; transition: opacity 0.12s ease; pointer-events: none;
   }
-  .eic details[open].calc-card > summary::after { transform: rotate(225deg); }
-  .eic .details-body { margin-top: 8px; }
-  .eic details.calc-card > summary:focus-visible { outline: 2px solid rgba(255,255,255,0.4); outline-offset: 4px; }
+  .eic .tip-text::after {
+    content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+    border: 6px solid transparent; border-top-color: #fff;
+  }
+  .eic .tip:hover .tip-text, .eic .tip:focus-within .tip-text { opacity: 1; visibility: visible; }
 
   .eic .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; }
   .eic .span-2 { grid-column: 1 / -1; }
   .eic .field label, .eic .check { color: #fff; }
-  .eic .field > label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+  .eic .field > label, .eic .label-row > label {
+    display: block; font-size: 14px; font-weight: 500; line-height: 20px; margin-bottom: 6px; color: #fff;
+  }
   .eic input[type="text"] {
     width: 100%; background: #15141C; color: #fff; border: 1px solid rgba(255,255,255,0.14);
     border-radius: 8px; padding: 12px 14px; font-family: var(--font-body); font-size: 16px; line-height: 1.4;
@@ -698,17 +589,15 @@ const description =
   .eic input[type="text"]:hover { border-color: rgba(255,255,255,0.24); }
   .eic input[type="text"]::placeholder { color: rgba(255,255,255,0.35); }
   .eic input[aria-invalid="true"] { border-color: rgba(161,1,0,0.9); }
-  .eic .help, .eic .note, .eic .privacy {
+  .eic .note, .eic .privacy {
     margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,0.62);
   }
   .eic .note { max-width: 70ch; }
-  .eic .readout { margin: 8px 0 0; font-size: 14px; color: rgba(255,255,255,0.75); }
-  .eic .readout strong { color: #fff; font-weight: 500; }
   .eic .field-error {
     margin: 8px 0 0; padding: 8px 10px; background: rgba(161,1,0,0.12);
     border-left: 2px solid #A10100; border-radius: 0 6px 6px 0; color: #fff; font-size: 13px; line-height: 1.45;
   }
-  .eic .rev-block { padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .eic .rev-block { padding-top: 4px; }
   .eic .check {
     display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45;
     cursor: pointer; padding: 8px 0; font-weight: 500;
@@ -731,7 +620,7 @@ const description =
   .eic .rev-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .eic .rev-row .locked { margin: 0; }
   .eic .rev-block #rev-field { margin-top: 8px; max-width: calc(50% - 12px); }
-  .eic .why { margin-top: 10px; }
+  .eic .why { flex-basis: 100%; }
   .eic .why > summary {
     cursor: pointer; display: inline-block; font-size: 13px; color: rgba(255,255,255,0.72);
     text-decoration: underline; text-underline-offset: 3px; padding: 4px 0;
@@ -739,9 +628,11 @@ const description =
   .eic .why > summary::-webkit-details-marker { display: none; }
   .eic .why > summary::marker { content: ""; }
   .eic .why .note { margin-top: 6px; }
-  .eic .fields-3 { grid-template-columns: repeat(3, 1fr); }
 
-  .eic .submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
+  .eic .submit-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 26px;
+    padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.10);
+  }
   .eic .btn-primary {
     display: inline-flex; align-items: center; justify-content: center; background: #A10100; color: #fff;
     border: none; border-radius: 999px; padding: 14px 28px; font-family: var(--font-body);
@@ -902,10 +793,12 @@ const description =
     .eic .container { padding: 0 20px; }
     .eic .hero { padding: 48px 0 8px; }
     .eic .tool { padding-bottom: 56px; }
-    .eic .fields, .eic .fields-3 { grid-template-columns: 1fr; }
+    .eic .fields { grid-template-columns: 1fr; }
     .eic .span-2 { grid-column: auto; }
     .eic .rev-block #rev-field { max-width: none; }
-    .eic .calc-card { padding: 18px; }
+    .eic .calc-panel { padding: 20px 18px 22px; }
+    .eic .tip-text { left: auto; right: -8px; transform: none; max-width: 240px; }
+    .eic .tip-text::after { left: auto; right: 12px; transform: none; }
     .eic .submit-row .btn-primary, .eic .results-cta .btn-primary, .eic .section-cta .btn-primary { width: 100%; }
     .eic .grade-card { grid-template-columns: 1fr; gap: 8px; padding: 22px 18px; }
     .eic .grade-letter { font-size: 72px; text-align: left; }

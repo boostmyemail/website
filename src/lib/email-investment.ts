@@ -15,27 +15,29 @@ export const BENCH_REV_PCT = 2.6;
 export const DEFAULTS = {
   arr: 8_000_000,
   mktPct: 10,
-  contacts: 25_000,
-  emails: 12,
   revPct: 2.6,
   esp: 24_300,
   addons: 6_000,
   agency: 0,
   sal: 161_000,
   burden: 30,
-  lean: 3_000,
-  frac: 9_000,
-  migrate: 10_000,
+} as const;
+
+/**
+ * Boost My Email's lean setup, used only for the lean comparison.
+ * These are fixed planning figures, not user inputs.
+ */
+export const LEAN_SETUP = {
+  /** Yearly cost of a leaner email tool. */
+  tool: 3_000,
+  /** Fractional Lifecycle Email retainer, per month. */
+  fractionalMonthly: 9_000,
+  /** One-time cost to move platforms, counted against Year 1 only. */
+  migration: 10_000,
 } as const;
 
 /** When true, the lean tool never costs more than the current platform. */
 export const CAP_LEAN_AT_CURRENT_PLATFORM = true;
-
-/** High grades with fewer sends than this get the underinvestment note. */
-export const UNDERINVESTMENT_EMAILS_PER_MONTH = 4;
-
-export const UNDERINVESTMENT_NOTE =
-  "Your return looks strong, partly because spend is low. With fewer than 4 emails a month, there may be lifecycle revenue left on the table.";
 
 export const ARR_BENCHMARK_MIN = 1_000_000;
 export const ARR_BENCHMARK_MAX = 25_000_000;
@@ -47,7 +49,6 @@ export const ARR_INPUT_MAX = 1_000_000_000;
 /** Warning signs shown as extra health checks only when crossed. */
 export const FLAG_THRESHOLDS = {
   laborShareOfTco: 0.7,
-  loadedCostPerEmail: 1500,
 } as const;
 
 export const RUBRIC_THRESHOLDS = {
@@ -55,8 +56,6 @@ export const RUBRIC_THRESHOLDS = {
   budgetRedAbove: 0.25,
   arrGreenBelow: 0.015,
   arrRedAbove: 0.03,
-  contactGreenBelow: 0.25,
-  contactRedAbove: 0.75,
 } as const;
 
 export type GradeTone = "positive" | "neutral" | "caution" | "warning";
@@ -80,17 +79,12 @@ export const GRADES: readonly GradeBand[] = [
 export const FIELD_KEYS = [
   "arr",
   "mktPct",
-  "contacts",
-  "emails",
   "revPct",
   "esp",
   "addons",
   "agency",
   "sal",
   "burden",
-  "lean",
-  "frac",
-  "migrate",
 ] as const;
 
 export type FieldKey = (typeof FIELD_KEYS)[number];
@@ -98,8 +92,6 @@ export type FieldKey = (typeof FIELD_KEYS)[number];
 export type CalculatorInputs = {
   arr: number;
   mktPct: number;
-  contacts: number;
-  emails: number;
   useOwnRev: boolean;
   revPct: number;
   esp: number;
@@ -107,9 +99,6 @@ export type CalculatorInputs = {
   agency: number;
   sal: number;
   burden: number;
-  lean: number;
-  frac: number;
-  migrate: number;
 };
 
 export type Computed = {
@@ -129,11 +118,6 @@ export type Computed = {
   arrShareC: number;
   peopleA: number;
   peopleC: number;
-  perContactA: number;
-  perContactC: number;
-  emailsYr: number;
-  perEmailA: number;
-  perEmailC: number;
   roiA: number;
   roiC: number;
   freed: number;
@@ -146,7 +130,7 @@ export type CheckStatus = "Green" | "Review" | "Red";
 
 /** One row of the health checks: a benchmark band, or a warning sign. */
 export type Check = {
-  id: "budget" | "arr" | "contact" | "team" | "perEmail";
+  id: "budget" | "arr" | "team";
   label: string;
   value: string;
   status: CheckStatus;
@@ -168,7 +152,6 @@ export type Report = {
   grade: GradeBand;
   summary: TextPart[];
   basis: string;
-  underinvestment: string | null;
   arrNote: string | null;
   headline: { revenue: string; spend: string; roi: string };
   breakdown: CostPart[];
@@ -188,9 +171,6 @@ const MONEY_FIELDS: readonly FieldKey[] = [
   "addons",
   "agency",
   "sal",
-  "lean",
-  "frac",
-  "migrate",
 ];
 
 export function formatInputNumber(n: number): string {
@@ -204,15 +184,6 @@ export function usd(n: number): string {
   const rounded = Math.round(n);
   const abs = Math.abs(rounded).toLocaleString("en-US");
   return rounded < 0 ? `−$${abs}` : `$${abs}`;
-}
-
-export function usd2(n: number): string {
-  if (!Number.isFinite(n)) return "—";
-  const abs = Math.abs(n).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  return n < 0 ? `−$${abs}` : `$${abs}`;
 }
 
 export function pct(n: number): string {
@@ -279,19 +250,6 @@ export function collectInputs(
     errors.mktPct = "Enter a percent from 0.1 to 100.";
   } else values.mktPct = mktParsed.value;
 
-  const contactsParsed = parseLoose(raw.contacts);
-  if (contactsParsed.kind === "blank") values.contacts = DEFAULTS.contacts;
-  else if (contactsParsed.kind === "invalid") errors.contacts = "Enter a number.";
-  else if (contactsParsed.value < 1 || !Number.isInteger(contactsParsed.value)) {
-    errors.contacts = "Enter a whole number of contacts, at least 1.";
-  } else values.contacts = contactsParsed.value;
-
-  const emailsParsed = parseLoose(raw.emails);
-  if (emailsParsed.kind === "blank") values.emails = DEFAULTS.emails;
-  else if (emailsParsed.kind === "invalid") errors.emails = "Enter a number.";
-  else if (emailsParsed.value < 0) errors.emails = "Enter zero or more.";
-  else values.emails = emailsParsed.value;
-
   if (useOwnRev) {
     const revParsed = parseLoose(raw.revPct);
     if (revParsed.kind === "blank") values.revPct = BENCH_REV_PCT;
@@ -327,13 +285,12 @@ export function compute(inputs: CalculatorInputs): Computed {
   const labor = inputs.sal * (1 + inputs.burden / 100);
   const tools = inputs.esp + inputs.addons;
   const leanUsed = CAP_LEAN_AT_CURRENT_PLATFORM
-    ? Math.min(inputs.lean, inputs.esp)
-    : inputs.lean;
+    ? Math.min(LEAN_SETUP.tool, inputs.esp)
+    : LEAN_SETUP.tool;
+  const fractional = LEAN_SETUP.fractionalMonthly * 12;
   const A = tools + labor + inputs.agency;
   const B = leanUsed + inputs.addons + labor + inputs.agency;
-  const C = leanUsed + inputs.addons + inputs.frac * 12;
-  const contacts = Math.max(inputs.contacts, 1);
-  const emailsYr = Math.max(inputs.emails * 12, 1);
+  const C = leanUsed + inputs.addons + fractional;
 
   return {
     inputs,
@@ -351,16 +308,11 @@ export function compute(inputs: CalculatorInputs): Computed {
     arrShareA: A / inputs.arr,
     arrShareC: C / inputs.arr,
     peopleA: A > 0 ? (labor + inputs.agency) / A : Number.NaN,
-    peopleC: C > 0 ? (inputs.frac * 12) / C : Number.NaN,
-    perContactA: tools / contacts,
-    perContactC: (leanUsed + inputs.addons) / contacts,
-    emailsYr,
-    perEmailA: A / emailsYr,
-    perEmailC: C / emailsYr,
+    peopleC: C > 0 ? fractional / C : Number.NaN,
     roiA: rev > 0 && A > 0 ? rev / A : Number.NaN,
     roiC: rev > 0 && C > 0 ? rev / C : Number.NaN,
     freed: A - C,
-    year1Net: A - C - inputs.migrate,
+    year1Net: A - C - LEAN_SETUP.migration,
   };
 }
 
@@ -376,7 +328,6 @@ function buildChecks(c: Computed): Check[] {
   const T = RUBRIC_THRESHOLDS;
   const budget = rubricStatus(c.shareA, T.budgetGreenBelow, T.budgetRedAbove);
   const arr = rubricStatus(c.arrShareA, T.arrGreenBelow, T.arrRedAbove);
-  const contact = rubricStatus(c.perContactA, T.contactGreenBelow, T.contactRedAbove);
 
   const checks: Check[] = [
     {
@@ -401,17 +352,6 @@ function buildChecks(c: Computed): Check[] {
           ? WITHIN_BENCHMARK
           : "High for a company this size. Weigh it against the return in your grade.",
     },
-    {
-      id: "contact",
-      label: "Tool cost per contact / yr",
-      value: usd2(c.perContactA),
-      status: contact,
-      band: "Green under $0.25 · Red over $0.75",
-      detail:
-        contact === "Green"
-          ? WITHIN_BENCHMARK
-          : "Lean tools price at roughly $0.05 to $0.15 per contact per year at this size. Check which paid features are actually in use.",
-    },
   ];
 
   const teamShare = c.A > 0 ? c.labor / c.A : Number.NaN;
@@ -425,21 +365,10 @@ function buildChecks(c: Computed): Check[] {
       detail: "Headcount is the main cost lever here.",
     });
   }
-  if (c.perEmailA > FLAG_THRESHOLDS.loadedCostPerEmail) {
-    checks.push({
-      id: "perEmail",
-      label: "Loaded cost per email shipped",
-      value: usd(c.perEmailA),
-      status: "Red",
-      band: "Flag over $1,500",
-      detail: "Compare what the team's time costs with how many emails and nurtures ship.",
-    });
-  }
   return checks;
 }
 
 function buildLean(c: Computed): Report["lean"] {
-  const inputs = c.inputs;
   const frees = c.freed > 0;
   const toolingSaves = c.A - c.B;
   return {
@@ -447,19 +376,18 @@ function buildLean(c: Computed): Report["lean"] {
       ? `A lean setup would free about ${usd(c.freed)} a year.`
       : `For your numbers, a lean setup costs about the same or more: ${usd(c.C)} vs ${usd(c.A)} a year.`,
     subtitle: frees
-      ? `${usd(c.year1Net)} in Year 1, after a one-time ${usd(inputs.migrate)} migration.`
+      ? `${usd(c.year1Net)} in Year 1, after a one-time ${usd(LEAN_SETUP.migration)} migration.`
       : "The case for a change here is senior output and experience. Savings come where team time on email is heavy.",
     rows: [
       { label: "Fully loaded spend / yr", current: usd(c.A), lean: usd(c.C) },
       { label: "Share of marketing budget", current: pct(c.shareA), lean: pct(c.shareC) },
       { label: "Return per $1", current: mult(c.roiA), lean: mult(c.roiC) },
-      { label: "Cost per email shipped", current: usd(c.perEmailA), lean: usd(c.perEmailC) },
     ],
     toolingNote:
       toolingSaves > 0
         ? `Switching to a leaner tool alone, with no other change, would free about ${usd(toolingSaves)} a year.`
         : null,
-    footnote: `The lean setup pairs a leaner email tool with a fractional lifecycle partner at ${usd(inputs.frac)} a month, in place of internal email labor and any current outside help. Return uses the same revenue in both columns, so it assumes output stays the same.`,
+    footnote: `The lean setup pairs a leaner email tool with a fractional lifecycle partner at ${usd(LEAN_SETUP.fractionalMonthly)} a month, in place of internal email labor and any current outside help. Return uses the same revenue in both columns, so it assumes output stays the same.`,
   };
 }
 
@@ -467,11 +395,6 @@ export function buildReport(inputs: CalculatorInputs): Report {
   const c = compute(inputs);
   const grade = gradeFor(c.roiA);
   const graded = grade.grade !== "—";
-  const underinvested =
-    graded &&
-    (grade.grade === "A+" || grade.grade === "A") &&
-    inputs.emails < UNDERINVESTMENT_EMAILS_PER_MONTH;
-
   const summary: TextPart[] = graded
     ? [
         { text: "Email returns " },
@@ -502,7 +425,6 @@ export function buildReport(inputs: CalculatorInputs): Report {
     grade,
     summary,
     basis,
-    underinvestment: underinvested ? UNDERINVESTMENT_NOTE : null,
     arrNote: outsideBench ? ARR_BENCHMARK_NOTE : null,
     headline: { revenue: usd(c.rev), spend: usd(c.A), roi: mult(c.roiA) },
     breakdown: [
@@ -522,7 +444,7 @@ function buildNextSteps(c: Computed, grade: string): Report["nextSteps"] {
       intro: null,
       steps: [
         "Keep the setup that got you here, and write down who owns email and what it ships each month.",
-        "Check whether output is keeping up. If fewer emails ship than your team could support, there may be more lifecycle revenue available.",
+        "Check whether output is keeping up. If your team could ship more than it does, there may be more lifecycle revenue available.",
         "Put any spare budget into the lifecycle moments closest to revenue: onboarding, activation, upgrades and retention.",
       ],
     };
@@ -572,10 +494,4 @@ function buildNextSteps(c: Computed, grade: string): Report["nextSteps"] {
     if (c.A > 0) steps.push("Calculate again.");
   }
   return { intro: null, steps };
-}
-
-export function exampleIntro(arr: number): string {
-  const millions = arr / 1_000_000;
-  const label = Number.isInteger(millions) ? `$${millions} million` : usd(arr);
-  return `The fields are filled with an example ${label} ARR company. Replace them with your own. A blank field uses the example value.`;
 }

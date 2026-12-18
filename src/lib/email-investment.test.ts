@@ -14,8 +14,6 @@ function inputs(overrides: Partial<CalculatorInputs> = {}): CalculatorInputs {
   return {
     arr: DEFAULTS.arr,
     mktPct: DEFAULTS.mktPct,
-    contacts: DEFAULTS.contacts,
-    emails: DEFAULTS.emails,
     useOwnRev: false,
     revPct: DEFAULTS.revPct,
     esp: DEFAULTS.esp,
@@ -23,9 +21,6 @@ function inputs(overrides: Partial<CalculatorInputs> = {}): CalculatorInputs {
     agency: DEFAULTS.agency,
     sal: DEFAULTS.sal,
     burden: DEFAULTS.burden,
-    lean: DEFAULTS.lean,
-    frac: DEFAULTS.frac,
-    migrate: DEFAULTS.migrate,
     ...overrides,
   };
 }
@@ -34,17 +29,12 @@ function raw(overrides: Partial<Record<FieldKey, string>> = {}): Record<FieldKey
   const base: Record<FieldKey, string> = {
     arr: "8000000",
     mktPct: "10",
-    contacts: "25000",
-    emails: "12",
     revPct: "2.6",
     esp: "24300",
     addons: "6000",
     agency: "0",
     sal: "161000",
     burden: "30",
-    lean: "3000",
-    frac: "9000",
-    migrate: "10000",
   };
   return { ...base, ...overrides };
 }
@@ -100,13 +90,10 @@ describe("acceptance cases", () => {
       [
         ["budget", "29.9%", "Red"],
         ["arr", "3.0%", "Review"],
-        ["contact", "$1.21", "Red"],
         ["team", "87.4%", "Red"],
-        ["perEmail", "$1,664", "Red"],
       ],
     );
     assert.match(report.basis, /2\.6% of ARR benchmark/);
-    assert.equal(report.underinvestment, null);
     assert.match(report.lean.title, /\$122,600/);
     assert.match(report.lean.subtitle ?? "", /\$112,600/);
     assert.deepEqual(report.lean.rows[0], {
@@ -140,21 +127,8 @@ describe("acceptance cases", () => {
     assert.equal(report.lean.toolingNote, null);
     assert.deepEqual(
       report.checks.map((check) => check.id),
-      ["budget", "arr", "contact", "team"],
+      ["budget", "arr", "team"],
     );
-    assert.equal(report.underinvestment, null);
-  });
-
-  it("keeps an A+ and adds the underinvestment note under 4 emails a month", () => {
-    const report = buildReport(inputs({ sal: 20_000, agency: 0, esp: 2_000, emails: 3 }));
-    assert.equal(report.grade.grade, "A+");
-    assert.match(report.underinvestment ?? "", /fewer than 4 emails/);
-  });
-
-  it("does not add the underinvestment note at 4 emails a month", () => {
-    const report = buildReport(inputs({ sal: 20_000, agency: 0, esp: 2_000, emails: 4 }));
-    assert.equal(report.grade.grade, "A+");
-    assert.equal(report.underinvestment, null);
   });
 
   it("returns Not graded when revenue is overridden to zero", () => {
@@ -186,16 +160,11 @@ describe("acceptance cases", () => {
     const blanks = collectInputs(
       raw({
         mktPct: "",
-        contacts: "",
-        emails: "",
         esp: "",
         addons: "",
         agency: "",
         sal: "",
         burden: "",
-        lean: "",
-        frac: "",
-        migrate: "",
       }),
       false,
     );
@@ -225,7 +194,7 @@ describe("acceptance cases", () => {
   });
 
   it("caps the lean tool at the current platform cost", () => {
-    const computed = compute(inputs({ esp: 2_000, lean: 3_000 }));
+    const computed = compute(inputs({ esp: 2_000 }));
     assert.equal(computed.leanUsed, 2_000);
   });
 
