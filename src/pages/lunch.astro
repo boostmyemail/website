@@ -2,10 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { testimonials } from '../data/testimonials';
 
-// TODO: paste Michael's Google booking link here. While this is empty, people who
-// qualify see a "I'll email you" note in place of the booking button.
-const bookingUrl = '';
-
+const bookingUrl = 'https://calendar.app.google/rGJD2Xb58RPHp5VA8';
 const chatUrl = 'https://calendly.com/boostmyemail/30min?back=1';
 const base = import.meta.env.BASE_URL;
 
@@ -196,14 +193,8 @@ const quotes = testimonials.filter(t => ["Alex Vale", "Danny Allen"].includes(t.
 
       <div class="outcome" id="lunch-yes" tabindex="-1" hidden>
         <h2>Lunch is on me.</h2>
-        {bookingUrl ? (
-          <>
-            <p>Pick a day that works for you and I'll see you in Saratoga Springs.</p>
-            <a href={bookingUrl} target="_blank" rel="noopener noreferrer" class="btn-primary btn-large">Pick a time</a>
-          </>
-        ) : (
-          <p>I'll email you to find a day that works in Saratoga Springs.</p>
-        )}
+        <p>Pick a day that works for you and I'll see you in Saratoga Springs.</p>
+        <a href={bookingUrl} target="_blank" rel="noopener noreferrer" class="btn-primary btn-large">Pick a time</a>
       </div>
 
       <div class="outcome" id="lunch-no" tabindex="-1" hidden>
