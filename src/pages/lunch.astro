@@ -6,41 +6,48 @@ const bookingUrl = 'https://calendar.app.google/rGJD2Xb58RPHp5VA8';
 const chatUrl = 'https://calendly.com/boostmyemail/30min?back=1';
 const base = import.meta.env.BASE_URL;
 
+const takeaways = [
+  { name: "Relief", body: "You said the thing you've been chewing on out loud, to someone who won't judge you for it." },
+  { name: "A place to start", body: "The list that never gets shorter has a first thing on it, and you know why it's first." },
+  { name: "Confidence in the call", body: "You walk into your next leadership meeting having already talked it through with someone outside the building." },
+  { name: "Someone who gets it", body: "You know a person close by who understands the job and is always glad to talk shop." },
+];
+
 const stops = [
-  { name: "FranklinCovey", body: "My first job out of school. I was handed a brand new Eloqua instance and ended up running marketing ops and email campaigns." },
-  { name: "CloudApp", body: "Head of Marketing Automation. I built the lifecycle programs for a product-led company, then took on social, web content and positioning too." },
-  { name: "We Work Remotely", body: "Opens went from 6% to almost 60%. People had signed up for jobs, so we stopped sending job tips and sent them jobs.", href: `${base}blog/we-work-remotely-6-to-60-percent-opens/` },
-  { name: "Glide", body: "We used AI to match each signup to the right template. Click rate went from 1.7% to 4.78%.", href: `${base}blog/how-i-3xd-click-rates-with-ai-personalization/` },
+  { name: "We Work Remotely", body: "They'd been told to send job tips, and opens were stuck at 6%. Once we dug in, the answer was plain: people had signed up for jobs. We sent them jobs, and opens climbed to almost 60%.", href: `${base}blog/we-work-remotely-6-to-60-percent-opens/` },
+  { name: "Glide", body: "Their onboarding email was doing fine at a 1.7% click rate. I read what people were asking to build, and we used AI to match each one to the right template. It went to 4.78%.", href: `${base}blog/how-i-3xd-click-rates-with-ai-personalization/` },
+  { name: "CloudApp", body: "I came in to run marketing automation. Then the team changed, and I had social, web content and positioning too. If your job keeps growing on you, I know that one." },
+  { name: "FranklinCovey", body: "My first job out of school. They handed me a brand new Eloqua instance and told me to get to know it. I learned a lot of this by figuring it out as I went." },
 ];
 
 const questions = [
-  "What should we fix first in onboarding?",
-  "Why did our opens or clicks drop?",
-  "Should we hire for lifecycle or bring in help?",
-  "Are we on the right email platform?",
-  "How do I show leadership what email is doing for us?",
-  "Something else in marketing you'd like a second opinion on",
+  "Is our onboarding actually bad, or does it just feel that way to me?",
+  "Our opens dropped. Should I be worried?",
+  "Do I hire someone for lifecycle or bring in help?",
+  "How do I show my CEO that email is working?",
+  "Did we pick the wrong platform?",
+  "What would you do if you were me?",
 ];
 
-const quotes = testimonials.filter(t => ["Alex Vale", "Danny Allen"].includes(t.name));
+const quotes = testimonials.filter(t => ["Branca Ballot", "Danny Allen"].includes(t.name));
 ---
 
 <Layout
   title="Lunch for Utah Marketing Leaders | Boost My Email"
-  description="Michael Roberts buys lunch once a year for VPs of Marketing at Utah B2B and SaaS companies. Meet in Saratoga Springs and bring your marketing, email and lifecycle questions."
+  description="Once a year, Michael Roberts buys lunch for marketing leaders at Utah B2B and SaaS companies. An hour in Saratoga Springs to talk through whatever you're stuck on."
 >
 
   <!-- ===== HERO ===== -->
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <span class="eyebrow">For Utah marketing leaders</span>
-        <h1>Let me buy you lunch.</h1>
+        <span class="eyebrow">Lunch for Utah VPs of Marketing</span>
+        <h1>Everyone brings you their questions. Bring me yours.</h1>
         <p class="subhead">
-          If you lead marketing at a B2B or SaaS company in Utah, I'll buy you lunch once a year in Saratoga Springs.
-          Bring the marketing questions you've been sitting on, especially the email and lifecycle ones.
+          If you lead marketing at a B2B or SaaS company in Utah, I'll buy you lunch once a year. You get an hour in
+          Saratoga Springs to think out loud with someone who has spent 10+ years in marketing and doesn't report to your CEO.
         </p>
-        <a href="#lunch" class="btn-primary">Get lunch with me</a>
+        <a href="#lunch" class="btn-primary">Let me buy you lunch</a>
       </div>
       <div class="portrait-wrap">
         <div class="portrait-glow" aria-hidden="true"></div>
@@ -49,23 +56,54 @@ const quotes = testimonials.filter(t => ["Alex Vale", "Danny Allen"].includes(t.
     </div>
   </section>
 
-  <!-- ===== WHAT LUNCH IS FOR ===== -->
+  <!-- ===== THE SEAT ===== -->
   <section class="section">
     <div class="container">
-      <h2>An outside opinion on what to do next</h2>
+      <h2>It's a lot to carry by yourself</h2>
       <div class="prose">
         <p>
-          It's hard to see your own marketing clearly when you're in it every day. I've spent more than 10 years in
-          marketing across a lot of different companies, so I can usually tell you what I'd look at first and what I'd leave alone.
+          Your CEO wants to know what's happening with pipeline. Your team wants to know what to work on next. You're
+          supposed to have an answer for both, sometimes in the same morning.
         </p>
         <p>
-          Bring a campaign, a number that's bugging you or a decision you're stuck on. We'll talk it through, and you'll
-          have something useful to take back to your team.
+          Some of those calls, you're not totally sure about. That's hard to say to your boss, and it's hard to say to
+          your team. And a lot of the outside people you could ask have something to sell you.
         </p>
-        <p>
-          I do this for a living, so yes, I'd love to be the person you think of when you need email help. You don't
-          owe me anything for lunch.
-        </p>
+        <p>So the question just sits there, and you keep carrying it around.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WHAT YOU LEAVE WITH ===== -->
+  <section class="section section-tinted">
+    <div class="container">
+      <h2>What I want you to drive home with</h2>
+      <div class="card-grid">
+        {takeaways.map(item => (
+          <div class="card">
+            <h3>{item.name}</h3>
+            <p>{item.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== QUESTIONS ===== -->
+  <section class="section">
+    <div class="container">
+      <h2>No dumb questions at this table</h2>
+      <p class="section-intro">
+        Email and lifecycle are what I know best, but anything in marketing is fair game. That includes the one you'd be
+        a little embarrassed to ask at work.
+      </p>
+      <div class="card-grid">
+        {questions.map(text => (
+          <div class="card question">
+            <span class="arrow" aria-hidden="true">→</span>
+            <p>{text}</p>
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -73,7 +111,11 @@ const quotes = testimonials.filter(t => ["Alex Vale", "Danny Allen"].includes(t.
   <!-- ===== STOPS ===== -->
   <section class="section section-tinted">
     <div class="container">
-      <h2>A few of the stops along the way</h2>
+      <h2>It's easier to see from the outside</h2>
+      <p class="section-intro">
+        When you're in it every day, the next move can be hard to spot. I've been the in-house marketer and the outside
+        help, and I'll bring all of it to lunch.
+      </p>
       <div class="card-grid">
         {stops.map(stop => (
           <div class="card">
@@ -86,25 +128,10 @@ const quotes = testimonials.filter(t => ["Alex Vale", "Danny Allen"].includes(t.
     </div>
   </section>
 
-  <!-- ===== QUESTIONS ===== -->
+  <!-- ===== SOCIAL PROOF ===== -->
   <section class="section">
     <div class="container">
-      <h2>Questions worth bringing</h2>
-      <div class="card-grid">
-        {questions.map(text => (
-          <div class="card question">
-            <span class="arrow" aria-hidden="true">→</span>
-            <p>{text}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== SOCIAL PROOF ===== -->
-  <section class="section section-tinted">
-    <div class="container">
-      <h2>What marketing leaders say</h2>
+      <h2>What it's like to have me in your corner</h2>
       <div class="card-grid">
         {quotes.map(t => (
           <figure class="testimonial-card">
@@ -119,12 +146,29 @@ const quotes = testimonials.filter(t => ["Alex Vale", "Danny Allen"].includes(t.
     </div>
   </section>
 
+  <!-- ===== THE CATCH ===== -->
+  <section class="section section-tinted">
+    <div class="container">
+      <h2>Why I'm buying</h2>
+      <div class="prose">
+        <p>
+          I help companies run their email for a living, and I'd love to be the person you think of if you ever need
+          that. That's the whole catch.
+        </p>
+        <p>
+          You don't owe me anything for lunch. If you go back to work feeling lighter and knowing what to do next, it
+          was worth the drive for both of us.
+        </p>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== FORM ===== -->
   <section class="section-form" id="lunch">
     <div class="container container-form">
       <div id="lunch-intro">
         <h2>Let's get lunch</h2>
-        <p class="form-intro">Answer a few quick questions. If it's a fit, you'll pick a time on the next step.</p>
+        <p class="form-intro">Tell me a little about you. If it's a fit, you'll pick a time on the next step.</p>
       </div>
 
       <!--
@@ -188,12 +232,12 @@ const quotes = testimonials.filter(t => ["Alex Vale", "Danny Allen"].includes(t.
           <textarea id="lunch-topic" name="lunch_topic" rows="3"></textarea>
         </div>
         <input type="hidden" name="lunch_qualified" value="" />
-        <button type="submit" class="btn-primary btn-large">Submit</button>
+        <button type="submit" class="btn-primary btn-large">See if it's a fit</button>
       </form>
 
       <div class="outcome" id="lunch-yes" tabindex="-1" hidden>
         <h2>Lunch is on me.</h2>
-        <p>Pick a day that works for you and I'll see you in Saratoga Springs.</p>
+        <p>Pick a day and I'll see you in Saratoga Springs. Bring whatever's been on your mind and we'll start there.</p>
         <a href={bookingUrl} target="_blank" rel="noopener noreferrer" class="btn-primary btn-large">Pick a time</a>
       </div>
 
@@ -341,6 +385,12 @@ const quotes = testimonials.filter(t => ["Alex Vale", "Danny Allen"].includes(t.
     border-bottom: 1px solid rgba(255,255,255,0.06);
   }
   .section-tinted { background: rgba(255,255,255,0.025); }
+  .section-intro {
+    font-size: 17px;
+    max-width: 640px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
   .prose {
     max-width: 680px;
     display: flex;
