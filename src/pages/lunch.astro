@@ -1,0 +1,561 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { testimonials } from '../data/testimonials';
+
+const bookingUrl = 'https://calendar.app.google/rGJD2Xb58RPHp5VA8';
+const chatUrl = 'https://calendly.com/boostmyemail/30min?back=1';
+const base = import.meta.env.BASE_URL;
+
+const takeaways = [
+  { name: "Relief", body: "You said the thing you've been chewing on out loud, to someone who won't judge you for it." },
+  { name: "A place to start", body: "The list that never gets shorter has a first thing on it, and you know why it's first." },
+  { name: "Confidence in the call", body: "You walk into your next leadership meeting having already talked it through with someone outside the building." },
+  { name: "Someone who gets it", body: "You know a person close by who understands the job and is always glad to talk shop." },
+];
+
+const stops = [
+  { name: "We Work Remotely", body: "They'd been told to send job tips, and opens were stuck at 6%. Once we dug in, the answer was plain: people had signed up for jobs. We sent them jobs, and opens climbed to almost 60%.", href: `${base}blog/we-work-remotely-6-to-60-percent-opens/` },
+  { name: "Glide", body: "Their onboarding email was doing fine at a 1.7% click rate. I read what people were asking to build, and we used AI to match each one to the right template. It went to 4.78%.", href: `${base}blog/how-i-3xd-click-rates-with-ai-personalization/` },
+  { name: "CloudApp", body: "I came in to run marketing automation. Then the team changed, and I had social, web content and positioning too. If your job keeps growing on you, I know that one." },
+  { name: "FranklinCovey", body: "My first job out of school. They handed me a brand new Eloqua instance and told me to get to know it. I learned a lot of this by figuring it out as I went." },
+];
+
+const questions = [
+  "Is our onboarding actually bad, or does it just feel that way to me?",
+  "Our opens dropped. Should I be worried?",
+  "Do I hire someone for lifecycle or bring in help?",
+  "How do I show my CEO that email is working?",
+  "Did we pick the wrong platform?",
+  "What would you do if you were me?",
+];
+
+const quotes = testimonials.filter(t => ["Branca Ballot", "Danny Allen"].includes(t.name));
+---
+
+<Layout
+  title="Lunch for Utah Marketing Leaders | Boost My Email"
+  description="Once a year, Michael Roberts buys lunch for marketing leaders at Utah B2B and SaaS companies. An hour in Saratoga Springs to talk through whatever you're stuck on."
+>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Lunch for Utah VPs of Marketing</span>
+        <h1>Everyone brings you their questions. Bring me yours.</h1>
+        <p class="subhead">
+          If you lead marketing at a B2B or SaaS company in Utah, I'll buy you lunch once a year. You get an hour in
+          Saratoga Springs to think out loud with someone who has spent 10+ years in marketing and doesn't report to your CEO.
+        </p>
+        <a href="#lunch" class="btn-primary">Let me buy you lunch</a>
+      </div>
+      <div class="portrait-wrap">
+        <div class="portrait-glow" aria-hidden="true"></div>
+        <img src={`${base}assets/michael-roberts.png`} alt="Michael Roberts, founder of Boost My Email" class="portrait-img" width="500" height="500" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== THE SEAT ===== -->
+  <section class="section">
+    <div class="container">
+      <h2>It's a lot to carry by yourself</h2>
+      <div class="prose">
+        <p>
+          Your CEO wants to know what's happening with pipeline. Your team wants to know what to work on next. You're
+          supposed to have an answer for both, sometimes in the same morning.
+        </p>
+        <p>
+          Some of those calls, you're not totally sure about. That's hard to say to your boss, and it's hard to say to
+          your team. And a lot of the outside people you could ask have something to sell you.
+        </p>
+        <p>So the question just sits there, and you keep carrying it around.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WHAT YOU LEAVE WITH ===== -->
+  <section class="section section-tinted">
+    <div class="container">
+      <h2>What I want you to drive home with</h2>
+      <div class="card-grid">
+        {takeaways.map(item => (
+          <div class="card">
+            <h3>{item.name}</h3>
+            <p>{item.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== QUESTIONS ===== -->
+  <section class="section">
+    <div class="container">
+      <h2>No dumb questions at this table</h2>
+      <p class="section-intro">
+        Email and lifecycle are what I know best, but anything in marketing is fair game. That includes the one you'd be
+        a little embarrassed to ask at work.
+      </p>
+      <div class="card-grid">
+        {questions.map(text => (
+          <div class="card question">
+            <span class="arrow" aria-hidden="true">→</span>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STOPS ===== -->
+  <section class="section section-tinted">
+    <div class="container">
+      <h2>It's easier to see from the outside</h2>
+      <p class="section-intro">
+        When you're in it every day, the next move can be hard to spot. I've been the in-house marketer and the outside
+        help, and I'll bring all of it to lunch.
+      </p>
+      <div class="card-grid">
+        {stops.map(stop => (
+          <div class="card">
+            <h3>{stop.name}</h3>
+            <p>{stop.body}</p>
+            {stop.href && <a href={stop.href} class="card-link">Read the story</a>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SOCIAL PROOF ===== -->
+  <section class="section">
+    <div class="container">
+      <h2>What it's like to have me in your corner</h2>
+      <div class="card-grid">
+        {quotes.map(t => (
+          <figure class="testimonial-card">
+            <blockquote>&ldquo;{t.quote}&rdquo;</blockquote>
+            <figcaption>
+              <span class="t-name">{t.name}</span>
+              <span class="t-role">{t.title}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== THE CATCH ===== -->
+  <section class="section section-tinted">
+    <div class="container">
+      <h2>Why I'm buying</h2>
+      <div class="prose">
+        <p>
+          I help companies run their email for a living, and I'd love to be the person you think of if you ever need
+          that. That's the whole catch.
+        </p>
+        <p>
+          You don't owe me anything for lunch. If you go back to work feeling lighter and knowing what to do next, it
+          was worth the drive for both of us.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FORM ===== -->
+  <section class="section-form" id="lunch">
+    <div class="container container-form">
+      <div id="lunch-intro">
+        <h2>Let's get lunch</h2>
+        <p class="form-intro">Tell me a little about you. If it's a fit, you'll pick a time on the next step.</p>
+      </div>
+
+      <!--
+        Customer.io picks this form up through the script in Layout.astro and recognizes it by its
+        field names. Renaming, adding or removing a field disconnects it from the "Utah VP Lunch"
+        form in Customer.io until the mapping there is updated too.
+      -->
+      <form id="lunch-form" method="post">
+        <div class="field">
+          <label for="lunch-first-name">First name</label>
+          <input id="lunch-first-name" type="text" name="lunch_first_name" autocomplete="given-name" required />
+        </div>
+        <div class="field">
+          <label for="lunch-email">Work email</label>
+          <input id="lunch-email" type="email" name="lunch_email" autocomplete="email" placeholder="you@company.com" required />
+        </div>
+        <div class="field">
+          <label for="lunch-company">Company</label>
+          <input id="lunch-company" type="text" name="lunch_company" autocomplete="organization" required />
+        </div>
+        <div class="field">
+          <label for="lunch-role">What's your role?</label>
+          <select id="lunch-role" name="lunch_role" required>
+            <option value="">Choose one</option>
+            <option>VP of Marketing</option>
+            <option>CMO or Head of Marketing</option>
+            <option>Director of Marketing</option>
+            <option>Marketing manager or specialist</option>
+            <option>Founder or CEO</option>
+            <option>Something else</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lunch-budget">Do you own the marketing budget?</label>
+          <select id="lunch-budget" name="lunch_owns_budget" required>
+            <option value="">Choose one</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lunch-company-type">What kind of company is it?</label>
+          <select id="lunch-company-type" name="lunch_company_type" required>
+            <option value="">Choose one</option>
+            <option>B2B SaaS</option>
+            <option>B2B, not software</option>
+            <option>SaaS for consumers</option>
+            <option>Something else</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lunch-location">Can you meet for lunch in Saratoga Springs, Utah?</label>
+          <select id="lunch-location" name="lunch_can_meet" required>
+            <option value="">Choose one</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lunch-topic">What would you like to talk about? <span class="optional">Optional</span></label>
+          <textarea id="lunch-topic" name="lunch_topic" rows="3"></textarea>
+        </div>
+        <input type="hidden" name="lunch_qualified" value="" />
+        <button type="submit" class="btn-primary btn-large">See if it's a fit</button>
+      </form>
+
+      <div class="outcome" id="lunch-yes" tabindex="-1" hidden>
+        <h2>Lunch is on me.</h2>
+        <p>Pick a day and I'll see you in Saratoga Springs. Bring whatever's been on your mind and we'll start there.</p>
+        <a href={bookingUrl} target="_blank" rel="noopener noreferrer" class="btn-primary btn-large">Pick a time</a>
+      </div>
+
+      <div class="outcome" id="lunch-no" tabindex="-1" hidden>
+        <h2 data-reason="role">Sorry, this lunch is meant for VPs of Marketing at B2B and SaaS companies.</h2>
+        <h2 data-reason="location">Sorry, this lunch only happens in Saratoga Springs.</h2>
+        <p>I'd still like to help. Book a 30-minute email marketing chat with me over Zoom and bring your questions there.</p>
+        <a href={chatUrl} target="_blank" rel="noopener noreferrer" class="btn-primary btn-large">Book a 30-minute chat</a>
+      </div>
+    </div>
+  </section>
+
+</Layout>
+
+<script is:inline>
+  (function () {
+    var form = document.getElementById('lunch-form');
+    var done = false;
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      // The Customer.io script sends the answers, then submits the form a second time.
+      if (done) return;
+      done = true;
+
+      var answer = function (name) { return form.elements[name].value; };
+      var rightRole = answer('lunch_role') === 'VP of Marketing' || answer('lunch_owns_budget') === 'Yes';
+      var rightCompany = answer('lunch_company_type') !== 'Something else';
+      var canMeet = answer('lunch_can_meet') === 'Yes';
+      var qualified = rightRole && rightCompany && canMeet;
+
+      // Set before the Customer.io script reads the form, so the result is saved with the answers.
+      form.elements['lunch_qualified'].value = qualified ? 'Yes' : 'No';
+
+      var reason = rightRole && rightCompany ? 'location' : 'role';
+      document.querySelectorAll('#lunch-no [data-reason]').forEach(function (el) {
+        el.hidden = el.dataset.reason !== reason;
+      });
+
+      var outcome = document.getElementById(qualified ? 'lunch-yes' : 'lunch-no');
+      document.getElementById('lunch-intro').hidden = true;
+      form.hidden = true;
+      outcome.hidden = false;
+      outcome.focus({ preventScroll: true });
+      document.getElementById('lunch').scrollIntoView();
+    });
+  })();
+</script>
+
+<style>
+  [hidden] { display: none !important; }
+
+  /* ── Shared ── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  .eyebrow {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 16px;
+  }
+  h2 {
+    font-size: clamp(26px, 3vw, 36px);
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+    text-wrap: balance;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--r-pill);
+    padding: 12px 28px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s ease, transform .1s ease;
+  }
+  .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-large { padding: 16px 36px; font-size: 16px; }
+
+  /* ── Hero ── */
+  .hero {
+    padding: 96px 0 88px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 64px;
+  }
+  .hero h1 {
+    font-size: clamp(36px, 4.6vw, 58px);
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+    margin-bottom: 24px;
+    text-wrap: balance;
+  }
+  .subhead {
+    font-size: 18px;
+    color: rgba(255,255,255,0.65);
+    max-width: 600px;
+    line-height: 1.6;
+    margin-bottom: 40px;
+    text-wrap: pretty;
+  }
+  .portrait-wrap {
+    position: relative;
+    width: 280px;
+    height: 280px;
+  }
+  .portrait-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: radial-gradient(circle at 50% 50%, rgba(161,1,0,0.35) 0%, rgba(161,1,0,0.12) 55%, rgba(161,1,0,0) 72%);
+    filter: blur(8px);
+    transform: scale(1.15);
+  }
+  .portrait-img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* ── Sections ── */
+  .section {
+    padding: 88px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .section-tinted { background: rgba(255,255,255,0.025); }
+  .section-intro {
+    font-size: 17px;
+    max-width: 640px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .prose {
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .prose p {
+    font-size: 17px;
+    color: rgba(255,255,255,0.70);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* ── Cards ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-top: 36px;
+  }
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 24px;
+  }
+  .card h3 {
+    font-size: 17px;
+    margin-bottom: 8px;
+    letter-spacing: -0.005em;
+  }
+  .card p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.70);
+    line-height: 1.55;
+  }
+  .card-link {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .card-link:hover { color: rgba(255,255,255,0.75); }
+  .question {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 20px;
+  }
+  .arrow {
+    color: var(--accent);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  /* ── Testimonials ── */
+  .testimonial-card {
+    background: rgba(161,1,0,0.12);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    padding: 28px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  blockquote {
+    font-style: italic;
+    color: rgba(255,255,255,0.82);
+    font-size: 15px;
+    line-height: 1.65;
+    margin: 0 0 22px 0;
+    flex: 1;
+    text-wrap: pretty;
+  }
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .t-name {
+    font-size: 14px;
+    color: #fff;
+    font-weight: 500;
+  }
+  .t-role {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ── Form ── */
+  .section-form {
+    padding: 96px 0;
+    scroll-margin-top: var(--nav-height);
+  }
+  .container-form { max-width: 624px; }
+  .form-intro {
+    font-size: 17px;
+    margin-bottom: 36px;
+  }
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  label {
+    font-size: 15px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.85);
+  }
+  .optional {
+    font-weight: 400;
+    color: rgba(255,255,255,0.45);
+    margin-left: 4px;
+  }
+  input, select, textarea {
+    width: 100%;
+    background-color: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: var(--r-md);
+    padding: 12px 16px;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    outline: none;
+    transition: border-color .15s ease;
+  }
+  input::placeholder { color: rgba(255,255,255,0.35); }
+  input:focus, select:focus, textarea:focus { border-color: rgba(255,255,255,0.45); }
+  select {
+    appearance: none;
+    padding-right: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='white' stroke-opacity='.6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+  }
+  option { background: var(--bg-elevated); color: #fff; }
+  textarea { resize: vertical; }
+  form .btn-primary { align-self: flex-start; }
+
+  .outcome { outline: none; text-align: center; }
+  .outcome p {
+    font-size: 17px;
+    margin-bottom: 32px;
+    text-wrap: pretty;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 760px) {
+    .container { padding: 0 20px; }
+    .hero { padding: 56px 0; }
+    .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+    .portrait-wrap { width: 160px; height: 160px; margin: 0 auto; order: -1; }
+    .section { padding: 64px 0; }
+    .section-form { padding: 72px 0; }
+    .card-grid { grid-template-columns: 1fr; }
+    form .btn-primary { align-self: stretch; }
+  }
+</style>
