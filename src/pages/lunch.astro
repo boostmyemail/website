@@ -1,0 +1,279 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const email = 'michael@boostmyemail.com';
+const subject = 'Lunch';
+const body = `Hi Michael,
+
+I'm in for lunch.
+
+Company and role:
+Where I work in Utah:
+What I'd like to talk about:
+`;
+// mailto line breaks must be CRLF
+const mailto = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`;
+
+const stops = [
+  {
+    name: 'FranklinCovey',
+    body: "My first job out of school. I was handed a brand new Eloqua account with very little in it, and I ran marketing ops and email campaigns from there.",
+  },
+  {
+    name: 'CloudApp',
+    body: "I came in to run marketing automation for a product-led company. Before I left I was also managing social, paid content and positioning.",
+  },
+  {
+    name: 'We Work Remotely',
+    body: "People signed up for jobs and were getting job tips. We sent them jobs, and the welcome email went from 6% opens to almost 60%.",
+    href: 'blog/we-work-remotely-6-to-60-percent-opens/',
+  },
+  {
+    name: 'Glide',
+    body: "We used AI to read what each new user wanted to build, then sent the template that matched. Click rate went from 1.7% to 4.78%.",
+    href: 'blog/how-i-3xd-click-rates-with-ai-personalization/',
+  },
+  {
+    name: 'SchoolAI',
+    body: "Nurture campaigns, plus connecting product data to email so what people got matched what they were doing in the product.",
+  },
+  {
+    name: 'Cubiscan',
+    body: "Email went from nothing to fully running in three months. I also trained their new marketing associate along the way.",
+  },
+];
+
+const questions = [
+  "Do we need to hire someone for lifecycle, or is it too early?",
+  "Our open rates keep sliding and nobody can tell me why.",
+  "Are we on the right platform, or just using it badly?",
+  "What should we be doing with AI in our email by now?",
+  "How do I show my CEO what email is worth?",
+  "We have a pile of old workflows and nobody wants to touch them.",
+];
+
+const steps = [
+  { heading: 'Send me an email.', body: "Tell me where you work and I'll send you a link to pick a day. We'll meet in Saratoga Springs or Lehi. You choose the place, or I will if you're tired of choosing." },
+  { heading: 'Bring what you\'re stuck on.', body: "One question or ten. It can be email, lifecycle, or any other part of marketing. No prep needed." },
+  { heading: 'Leave with a next step.', body: "I'll ask a lot of questions. Before the check comes, I'll tell you the one thing I'd do next if I had your job." },
+  { heading: 'Do it again next year.', body: "You'll have new problems by then, and I'll have seen a few more programs." },
+];
+
+const testimonials = [
+  {
+    quote: "He identified and addressed pain points in our process that we hadn't even recognized, ensuring that we were set up for long-term success.",
+    name: 'Travis Peltier',
+    title: 'CCO & Board Member, Cubiscan',
+  },
+  {
+    quote: "He was autonomous, proactive, and integrated with the wider team fantastically. A pleasure to work with!",
+    name: 'Alex Vale',
+    title: 'VP Marketing, Attio',
+  },
+  {
+    quote: "His marketing and strategic mind can help tackle any business problem and help a business scale for the future.",
+    name: 'Joe Martin',
+    title: '4x CMO and Builder of Businesses',
+  },
+];
+---
+
+<Layout
+  title="Lunch for Utah VPs of Marketing | Boost My Email"
+  description="If you're a VP of Marketing in Utah, Michael Roberts will buy you lunch once a year. Bring your email, lifecycle and marketing questions and leave with a clear next step."
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">For VPs of Marketing in Utah</span>
+        <h1>I'll buy you lunch</h1>
+        <p class="subhead">
+          Bring whatever you're stuck on in email, lifecycle, or marketing in general. You'll get an outside opinion
+          from someone who has worked inside a lot of marketing teams, and a next step you can take back to yours.
+        </p>
+        <a href={mailto} class="btn-primary">Email me about lunch</a>
+      </div>
+      <img
+        src={`${import.meta.env.BASE_URL}assets/michael-roberts.png`}
+        alt="Michael Roberts, founder of Boost My Email"
+        class="portrait"
+      />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Some things are hard to see from the inside.</h2>
+      <div class="prose">
+        <p>
+          You look at your company every day, and so does everyone you'd normally ask. After a while it all looks…
+          normal. Especially with a channel like email.
+        </p>
+        <p>
+          I've spent 12 years working with marketing teams and working on their email. Different products,
+          different platforms, different sizes of mess. A lot of what feels unique to your team is something I've
+          seen somewhere else, and I can tell you how it went.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tinted">
+    <div class="container">
+      <h2>A few of the stops</h2>
+      <p class="intro">This is the experience you'd be borrowing for an hour.</p>
+      <div class="stops">
+        {stops.map(stop => (
+          <div class="stop">
+            <h3>{stop.name}</h3>
+            <p>
+              {stop.body}
+              {stop.href && <a href={`${import.meta.env.BASE_URL}${stop.href}`}>Read the story<span class="sr-only"> about {stop.name}</span></a>}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Questions worth a lunch</h2>
+      <p class="intro">Yours might sound like one of these. If it feels like a dumb question, bring that one first.</p>
+      <ul class="questions">
+        {questions.map(q => <li>{q}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section tinted">
+    <div class="container">
+      <h2>How it works</h2>
+      <ol class="steps">
+        {steps.map(step => (
+          <li>
+            <h3>{step.heading}</h3>
+            <p>{step.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>What's in it for me</h2>
+      <div class="prose">
+        <p>
+          I run a small email business, and I live here. I'd like to know the people leading marketing in Utah. If you
+          need email help someday, I hope you'll think of me, and I figure the best way to earn that is to be useful first.
+        </p>
+        <p>
+          So lunch is for your questions. If you want to know about working together, ask and I'll tell you. Otherwise
+          I won't bring it up.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tinted">
+    <div class="container">
+      <h2>From people I've worked with</h2>
+      <div class="quotes">
+        {testimonials.map(t => (
+          <figure>
+            <blockquote>&ldquo;{t.quote}&rdquo;</blockquote>
+            <figcaption><span class="name">{t.name}</span><span class="role">{t.title}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="container">
+      <h2>Where should we eat?</h2>
+      <p>If you lead marketing for a company in Utah, lunch is on me.</p>
+      <a href={mailto} class="btn-primary">Email me about lunch</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .container { max-width: var(--width-page); margin: 0 auto; padding: 0 32px; }
+
+  .hero { padding: 104px 0 96px; border-bottom: 1px solid var(--border-subtle); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 64px; align-items: center; }
+  .eyebrow { display: block; color: rgba(255,255,255,0.55); margin-bottom: 20px; }
+  h1 { font-size: clamp(36px, 4.6vw, 58px); line-height: 1.1; margin-bottom: 24px; text-wrap: balance; }
+  .subhead { font-size: 18px; color: rgba(255,255,255,0.70); max-width: 600px; margin-bottom: 36px; text-wrap: pretty; }
+  .portrait { width: 280px; height: 280px; object-fit: contain; display: block; }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent); color: #fff; border-radius: var(--r-pill);
+    padding: 16px 30px; font-size: 15px; font-weight: 500; line-height: 1;
+    transition: background .15s ease, transform .1s ease;
+  }
+  .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+  .btn-primary:active { transform: translateY(1px); }
+
+
+  .section { padding: 88px 0; border-bottom: 1px solid var(--border-subtle); }
+  .tinted { background: rgba(255,255,255,0.025); }
+  h2 { font-size: clamp(26px, 3vw, 36px); letter-spacing: -0.01em; margin-bottom: 16px; text-wrap: balance; }
+  .intro { font-size: 17px; max-width: 620px; color: rgba(255,255,255,0.65); }
+  .prose { max-width: 680px; display: flex; flex-direction: column; gap: 18px; }
+  .prose p { font-size: 17px; line-height: 1.65; color: rgba(255,255,255,0.72); text-wrap: pretty; }
+
+  .stops { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 56px; margin-top: 32px; }
+  .stop { padding: 26px 0; border-top: 1px solid var(--border-default); }
+  .stop h3 { font-size: 19px; margin-bottom: 8px; }
+  .stop p { font-size: 16px; color: rgba(255,255,255,0.68); }
+  .stop a { text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .stop a:hover { color: #fff; text-decoration-thickness: 2px; }
+
+  .questions { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .questions li {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+    padding: 22px; font-size: 16px; line-height: 1.5; color: rgba(255,255,255,0.82);
+  }
+
+  .steps { padding: 0; margin: 32px 0 0; list-style: none; counter-reset: step; }
+  .steps li {
+    counter-increment: step; display: grid; grid-template-columns: 32px 260px minmax(0, 1fr); gap: 24px;
+    padding: 26px 0; border-top: 1px solid var(--border-default); align-items: baseline;
+  }
+  .steps li::before { content: counter(step); font-family: var(--font-heading); color: rgba(255,255,255,0.55); }
+  .steps h3 { font-size: 18px; }
+  .steps p { font-size: 16px; max-width: 560px; color: rgba(255,255,255,0.68); }
+
+  .quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 32px; }
+  figure {
+    margin: 0; padding: 26px; display: flex; flex-direction: column;
+    background: var(--accent-tint); border-left: 2px solid var(--accent); border-radius: 0 12px 12px 0;
+  }
+  blockquote { margin: 0 0 22px; flex: 1; font-style: italic; font-size: 15px; line-height: 1.65; color: rgba(255,255,255,0.85); }
+  figcaption { display: flex; flex-direction: column; gap: 4px; }
+  .name { font-size: 14px; font-weight: 500; }
+  .role { font-size: 13px; color: rgba(255,255,255,0.55); }
+
+  .closing { padding: 96px 0; text-align: center; }
+  .closing h2 + p { font-size: 17px; margin-bottom: 32px; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (max-width: 880px) {
+    .hero { padding: 56px 0 72px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+    .portrait { width: 160px; height: 160px; order: -1; }
+    .quotes { grid-template-columns: 1fr; }
+    .steps li { grid-template-columns: 24px minmax(0, 1fr); gap: 8px 16px; }
+    .steps p { grid-column: 2; }
+  }
+  @media (max-width: 760px) {
+    .container { padding: 0 24px; }
+    .section { padding: 64px 0; }
+    .stops, .questions { grid-template-columns: 1fr; }
+  }
+</style>
