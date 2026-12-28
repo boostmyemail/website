@@ -4,6 +4,7 @@
 <footer>
   <div class="inner">
     <div class="social-row">
+      <a href={`${import.meta.env.BASE_URL}lunch/`} class="footer-link">Utah marketing leaders: lunch is on me</a>
       <div class="social-icons">
         <a href="#" aria-label="LinkedIn" class="social-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -39,8 +40,21 @@
 
   .social-row {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
     margin-bottom: 24px;
+  }
+
+  .footer-link {
+    font-size: 14px;
+    color: rgba(255,255,255,0.60);
+  }
+
+  .footer-link:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .social-icons {
