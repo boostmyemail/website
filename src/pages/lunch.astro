@@ -1,7 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
 
-const bookingUrl = 'https://calendly.com/boostmyemail';
+const email = 'michael@boostmyemail.com';
+const subject = 'Lunch';
+const body = `Hi Michael,
+
+I'm in for lunch.
+
+Company and role:
+Where I work in Utah:
+What I'd like to talk about:
+`;
+// mailto line breaks must be CRLF
+const mailto = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`;
 
 const stops = [
   {
@@ -42,7 +53,7 @@ const questions = [
 ];
 
 const steps = [
-  { heading: 'Pick a day.', body: "Tell me where you work and I'll come to you. You choose the place, or I will if you're tired of choosing." },
+  { heading: 'Send me an email.', body: "Tell me where you work and I'll send you a link to pick a day. I'll come to you. You choose the place, or I will if you're tired of choosing." },
   { heading: 'Bring what you\'re stuck on.', body: "One question or ten. It can be email, lifecycle, or any other part of marketing. No prep needed." },
   { heading: 'Leave with a next step.', body: "I'll ask a lot of questions. Before the check comes, I'll tell you the one thing I'd do next if I had your job." },
   { heading: 'Do it again next year.', body: "You'll have new problems by then, and I'll have seen a few more programs." },
@@ -80,7 +91,8 @@ const testimonials = [
           Bring whatever you're stuck on in email, lifecycle, or marketing in general. You'll get an outside opinion
           from someone who has worked inside a lot of marketing teams, and a next step you can take back to yours.
         </p>
-        <a href={bookingUrl} target="_blank" rel="noopener noreferrer" class="btn-primary">Pick a day for lunch</a>
+        <a href={mailto} class="btn-primary">Email me about lunch</a>
+        <p class="email-note">Or write to <a href={mailto}>{email}</a></p>
       </div>
       <img
         src={`${import.meta.env.BASE_URL}assets/michael-roberts.png`}
@@ -183,7 +195,8 @@ const testimonials = [
     <div class="container">
       <h2>Where should we eat?</h2>
       <p>If you lead marketing for a company in Utah, lunch is on me.</p>
-      <a href={bookingUrl} target="_blank" rel="noopener noreferrer" class="btn-primary">Pick a day for lunch</a>
+      <a href={mailto} class="btn-primary">Email me about lunch</a>
+        <p class="email-note">Or write to <a href={mailto}>{email}</a></p>
     </div>
   </section>
 </Layout>
@@ -206,6 +219,10 @@ const testimonials = [
   }
   .btn-primary:hover { background: var(--accent-hover); color: #fff; }
   .btn-primary:active { transform: translateY(1px); }
+
+  .email-note { font-size: 14px; margin-top: 16px; }
+  .email-note a { text-decoration: underline; text-underline-offset: 3px; }
+  .email-note a:hover { color: #fff; text-decoration-thickness: 2px; }
 
   .section { padding: 88px 0; border-bottom: 1px solid var(--border-subtle); }
   .tinted { background: rgba(255,255,255,0.025); }
@@ -247,7 +264,7 @@ const testimonials = [
   .role { font-size: 13px; color: rgba(255,255,255,0.55); }
 
   .closing { padding: 96px 0; text-align: center; }
-  .closing p { font-size: 17px; margin-bottom: 32px; }
+  .closing h2 + p { font-size: 17px; margin-bottom: 32px; }
 
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
